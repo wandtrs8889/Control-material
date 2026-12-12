@@ -14,13 +14,13 @@ header h1 span{font-size:.85em;letter-spacing:0}
 header p{margin:10px 0 0;color:var(--mu);font-size:clamp(18px,5vw,24px)}
 .bar{background:var(--bar);text-align:center;padding:12px 10px;font-weight:700;font-size:clamp(19px,5.4vw,24px)}
 .bar i{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#86efac,#16a34a);vertical-align:-.1em;margin-right:8px}
-.bar.off i{background:radial-gradient(circle at 35% 35%,#fecaca,#dc2626)}
+.bar.off i{background:radial-gradient(circle at 35% 35%,#fecaca,#dc2626)}.bar.up i{background:radial-gradient(circle at 35% 35%,#fde68a,#d97706);animation:pl 1s infinite alternate}@keyframes pl{to{opacity:.35}}
 .bar small{display:block;font-weight:500;color:var(--mu);font-size:15px}
 main{max-width:850px;margin:auto;padding:16px}
 h2{font-size:clamp(30px,9vw,40px);line-height:1.1;margin:18px 0 18px}
 h3{margin:0 0 10px;font-size:20px}
 .btn,button.b{display:block;width:100%;background:var(--ac);color:#0b1628;border:0;border-radius:18px;padding:16px;font:800 clamp(18px,5.4vw,22px) system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;margin-top:14px}
-.btn.sec{background:var(--cd);color:var(--tx)}.btn.danger,button.danger{background:#7f1d1d;color:#fff}
+.btn.sec{background:var(--cd);color:var(--tx);border:2px dashed var(--ac)}.btn.danger,button.danger{background:#7f1d1d;color:#fff}
 .card,article{background:var(--cd);border-radius:22px;padding:20px;margin-bottom:14px}
 label{display:block;margin:14px 0 0;font-size:18px}
 input,select,textarea{display:block;width:100%;margin-top:8px;background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:15px 16px;font:18px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -32,7 +32,7 @@ article b{font-size:19px}article p{margin:4px 0 0}
 .mini{background:var(--ac);color:#0b1628;border:0;border-radius:14px;padding:9px 16px;font:700 17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
 .mini.ghost{background:transparent;border:1px solid var(--bd);color:var(--tx)}.mini.red{background:#7f1d1d;color:#fff}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.tag{display:inline-block;background:#7f1d1d;color:#fff;border-radius:8px;padding:2px 8px;font-size:14px;font-weight:700}
+.tag{display:inline-block;background:#dc2626;color:#fff;border-radius:10px;padding:4px 12px;font-size:15px;font-weight:900;letter-spacing:.08em;margin:6px 0 2px}article.cx{border:2px solid #dc2626;opacity:.92}
 .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.metrics article{margin:0;padding:16px}.metrics small{color:var(--mu);font-size:15px}.metrics strong{display:block;font-size:clamp(20px,6vw,26px);color:var(--ac)}.metrics strong.neg{color:var(--rd)}
 .out{margin-top:0}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
@@ -47,7 +47,7 @@ details>div{padding:0 20px 20px}
 .hb{display:grid;grid-template-columns:minmax(0,92px) minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0;font-size:15px}.hb>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbt{height:12px;background:var(--bd);border-radius:4px;overflow:hidden}.hbt i{display:block;height:100%;border-radius:4px}
 .cols{display:flex;gap:8px;height:170px}.cl{flex:1;display:flex;flex-direction:column}.cb{flex:1;display:flex;gap:2px;align-items:flex-end;border-bottom:1px solid var(--bd)}.cb i{flex:1;border-radius:4px 4px 0 0;min-height:1px}.cl small{text-align:center;color:var(--mu);font-size:12px;padding-top:4px;white-space:nowrap;overflow:hidden}
 .lg2{display:flex;gap:14px;font-size:14px;color:var(--mu);margin-bottom:8px}.lg2 i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
-#t{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#f8fafc;color:#0b1628;padding:12px 18px;border-radius:14px;display:none;z-index:60;max-width:90vw;text-align:center;font-weight:600;box-shadow:0 8px 30px #0008}
+#t{pointer-events:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#f8fafc;color:#0b1628;padding:12px 18px;border-radius:14px;display:none;z-index:60;max-width:90vw;text-align:center;font-weight:600;box-shadow:0 8px 30px #0008}
 #md{position:fixed;inset:0;background:#000a;z-index:50;overflow:auto;padding:16px;display:flex;align-items:flex-start;justify-content:center}
 #md form{background:var(--cd);border-radius:22px;padding:20px;width:100%;max-width:440px;margin-top:8vh}
 #fv{position:fixed;inset:0;background:#000b;overflow:auto;padding:14px;z-index:40}
@@ -82,7 +82,7 @@ const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const COLS=['mats','con','buy','sale','exp','pay','cfg'],DATA=['mats','con','buy','sale','exp','pay'];
 const blank=()=>({mats:[],con:[],buy:[],sale:[],exp:[],pay:[],cfg:[]});
 const OWN=DUENO.trim().toLowerCase();
-let D=blank(),S=null,ST='load',tab='home',PEND=false,UNS=[],AU=null,FS=null,UNL=0,ONL=navigator.onLine;
+let D=blank(),S=null,ST='load',tab='home',PEND=false,UNS=[],AU=null,FS=null,UNL=0,ONL=navigator.onLine,PWN=0,WASUP=false;const HPW=new Set();
 const SENS=['caja','met','usr'];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const clean=x=>JSON.parse(JSON.stringify(x));
@@ -115,10 +115,12 @@ const ord=(x,y)=>(y.d+(y.h||'')).localeCompare(x.d+(x.h||''));
 const stock=i=>A('buy').reduce((s,b)=>s+b.items.filter(x=>x.m===i).reduce((a,x)=>a+x.k,0),0)-A('sale').reduce((s,b)=>s+b.items.filter(x=>x.m===i).reduce((a,x)=>a+x.k,0),0);
 const nfo=k=>D[k].reduce((s,x)=>Math.max(s,x.fo||0),0)+1;
 async function hash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cholo:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function put(c,x){const L=D[c],j=L.findIndex(y=>y.id===x.id);if(j<0)L.push(x);else L[j]=x;
- return FS.collection(c).doc(x.id).set(clean(x)).catch(er=>toast('No se pudo guardar ('+(er.code||'error')+')'))}
+function put(c,x){const L=D[c],j=L.findIndex(y=>y.id===x.id);if(j<0)L.push(x);else L[j]=x;PWN++;st();
+ return FS.collection(c).doc(x.id).set(clean(x)).catch(er=>toast('No se pudo guardar ('+(er.code||'error')+')')).finally(()=>{PWN--;st()})}
 function del(c,id){D[c]=D[c].filter(y=>y.id!==id);FS.collection(c).doc(id).delete().catch(er=>toast('No se pudo borrar ('+(er.code||'error')+')'))}
-function soft(){const a=document.activeElement,busy=$('#md')||(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.closest('#app'))||[...document.querySelectorAll('#app form input,#app form textarea')].some(i=>i.value&&i.type!=='date')||document.querySelector('#app details[open]');if(busy){PEND=true;return}R()}
+function soft(){const a=document.activeElement,busy=$('#md')||(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.closest('#app'))||[...document.querySelectorAll('#app form input,#app form textarea')].some(i=>i.value&&i.value!==i.defaultValue&&i.type!=='date')||document.querySelector('#app details[open]');if(busy){PEND=true;return}R()}
+// Evita que al tocar un botón el campo pierda el foco y el botón se mueva (toque perdido)
+document.addEventListener('mousedown',ev=>{if(ev.target.closest('button'))ev.preventDefault()},true);
 document.addEventListener('focusout',()=>setTimeout(()=>{if(PEND){PEND=false;soft()}},80));
 
 // ---------- Ventana para preguntar (PIN, motivo, editar) ----------
@@ -129,11 +131,17 @@ function ask(title,fields,ok='Aceptar',danger=false){return new Promise(res=>{co
  setTimeout(()=>{const i=fm.querySelector('input,textarea,select');if(i)i.focus()},50)})}
 // El PIN lo revisa Firebase (reglas de Firestore), no la app.
 async function pinOK(msg,accion){const c=cfg();if(!c.pinSet){if(accion){toast('Primero crea el PIN en Ajustes > PIN');return false}return true}
- const r=await ask(msg||'Escribe tu PIN',[{n:'p',l:'PIN',t:'password'}],'Confirmar');if(!r)return false;return verPin(r.p)}
+ if(!navigator.onLine&&accion){toast('Necesitas internet para esta acción (Firebase revisa el PIN)');return false}
+ const r=await ask(msg||'Escribe tu PIN',[{n:'p',l:'PIN',t:'password'}],'Confirmar');if(!r)return false;
+ if(!navigator.onLine)return pinLocal(r.p);return verPin(r.p)}
+// Para ver pantallas sin internet: copia local del PIN, muy difícil de descifrar (PBKDF2)
+async function pbk(p,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:200000,hash:'SHA-256'},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function pinGuarda(p){try{const salt=uid()+uid();localStorage.setItem('pinv_'+AU.currentUser.uid,JSON.stringify({s:salt,h:await pbk(p,salt)}))}catch(_){}}
+async function pinLocal(p){let v=null;try{v=JSON.parse(localStorage.getItem('pinv_'+AU.currentUser.uid)||'null')}catch(_){}if(!v){toast('Conéctate a internet una vez para poder usar el PIN sin conexión');return false}if(await pbk(p,v.s)===v.h)return true;toast('PIN incorrecto');return false}
 async function verPin(p){if(!navigator.onLine){toast('Necesitas internet para verificar el PIN');return false}
  const uid=AU.currentUser.uid,TS=firebase.firestore.FieldValue.serverTimestamp();
  try{await FS.collection('pinchk').doc(uid).set({ph:await hash(p),at:TS})}catch(_){toast('Espera unos segundos e inténtalo otra vez');return false}
- try{await FS.collection('pinok').doc(uid).set({at:TS});return true}catch(_){toast('PIN incorrecto');return false}}
+ try{await FS.collection('pinok').doc(uid).set({at:TS});pinGuarda(p);return true}catch(_){toast('PIN incorrecto');return false}}
 
 // ---------- Cuentas ----------
 const AE=c=>({'auth/invalid-credential':'Correo o contraseña incorrectos','auth/invalid-login-credentials':'Correo o contraseña incorrectos','auth/wrong-password':'Correo o contraseña incorrectos','auth/user-not-found':'Correo o contraseña incorrectos','auth/invalid-email':'Correo no válido','auth/missing-password':'Escribe tu contraseña','auth/network-request-failed':'Sin conexión a internet','auth/too-many-requests':'Demasiados intentos, espera un momento','auth/user-disabled':'Esta cuenta está desactivada','auth/unauthorized-domain':'Falta autorizar este sitio en Firebase (Dominios autorizados)'}[c]||('Error: '+c));
@@ -145,8 +153,13 @@ window.salir=()=>{UNL=0;AU.signOut()};
 const HOUSE='<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3.5 11 12 3.5l8.5 7.5V20.5h-17z"/></svg>';
 const GEAR='<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';
 const TABS=[['dash',HOUSE,'Inicio'],['buy','🛒','Compra'],['sale','💵','Venta'],['mat','📦','Materiales'],['con','👥','Contactos'],['exp','👛','Gastos'],['caja','💰','Caja'],['met','📊','Métricas'],['usr',GEAR,'Ajustes'],['cob','↙','Por cobrar'],['pag','↗','Por pagar']];
-const hdr=()=>`<header><h1><span>♻️</span>${e(NEGOCIO)}</h1><p>Sistema de gestión</p></header><div class="bar ${ONL?'':'off'}" id=bar><i></i><span>${ONL?'En línea':'Sin conexión'}</span><small id=clk>${e(largo())}${tab==='home'?' · '+e(hora()):''}</small></div>`;
-function onl(v){ONL=v;const b=$('#bar');if(b){b.className='bar'+(v?'':' off');b.children[1].textContent=v?'En línea':'Sin conexión'}}
+// Estado de conexión: En línea / Sin conexión / Subiendo información
+const upn=()=>PWN>0||HPW.size>0;
+const stTxt=()=>!ONL?(upn()?'Sin conexión · guardado en el teléfono':'Sin conexión'):(upn()?'Subiendo información…':'En línea');
+const stCls=()=>'bar'+(!ONL?' off':upn()?' up':'');
+const hdr=()=>`<header><h1><span>♻️</span>${e(NEGOCIO)}</h1><p>Sistema de gestión</p></header><div class="${stCls()}" id=bar><i></i><span>${stTxt()}</span><small id=clk>${e(largo())}${tab==='home'?' · '+e(hora()):''}</small></div>`;
+function st(){const b=$('#bar');if(b){b.className=stCls();b.children[1].textContent=stTxt()}const up=upn();if(!ONL&&up)WASUP=true;else if(ONL&&!up&&WASUP){WASUP=false;toast('Información subida a la nube ✓')}}
+function onl(v){ONL=v;st();if(v)toast('Volvió el internet');else toast('Sin internet: lo que registres se guarda en el teléfono')}
 addEventListener('online',()=>onl(true));addEventListener('offline',()=>onl(false));
 setInterval(()=>{const c=$('#clk');if(c)c.textContent=largo()+(tab==='home'?' · '+hora():'')},15000);
 window.ir=async t=>{if(SENS.includes(t)&&Date.now()>UNL){if(!await pinOK('PIN para ver información sensible'))return;UNL=Date.now()+10*60e3}tab=t;R();scrollTo(0,0)};
@@ -158,7 +171,7 @@ function R(){const a=$('#app');PEND=false;
  const T=S.r==='admin'?TABS:TABS.filter(t=>t[0]!=='usr');
  if(tab==='home'||!T.some(t=>t[0]===tab)){tab='home';a.innerHTML=hdr()+`<main><button class="btn out" onclick="salir()">Cerrar sesión</button><div class=tiles>${T.map(t=>`<button class=tile onclick="ir('${t[0]}')"><span aria-hidden="true">${t[1]}</span><span>${t[2]}</span></button>`).join('')}</div><p class=help style="text-align:center;margin-top:18px">${e(S.u)}</p></main>`;return}
  a.innerHTML=hdr()+`<main><button class="btn out" onclick="ir('home')">← Menú</button>${V[tab]()}</main>`;
- if(tab==='buy'||tab==='sale')calc()}
+ if(tab==='buy'||tab==='sale'){num();calc()}}
 
 // ---------- Pantallas ----------
 const sel=(name,label,opts,extra='')=>`<label>${label}<select name="${name}" id="${name}" ${extra}>${opts.map(([v,t])=>`<option value="${e(v)}">${e(t)}</option>`).join('')}</select></label>`;
@@ -209,28 +222,35 @@ usr(){const c=cfg(),t0=today(),m1=t0.slice(0,8)+'01',rg=p=>`<label>Desde<input t
 function op(k){const b=k==='buy',c=cfg(),ppl=D.con.filter(x=>x.t===(b?'P':'C')||x.t==='A').sort((a,c2)=>a.n.localeCompare(c2.n));
  const rec=[...D[k]].sort(ord).slice(0,15);
  return `<h2>${b?'Compra':'Venta'}</h2>${D.mats.length?`<form class=card id=opf onsubmit="saveOp(event,'${k}')" oninput="calc()" onchange="calc()">
-${sel('om','Material',[['','Selecciona un material'],...D.mats.map(x=>[x.id,x.n+' · '+f(stock(x.id))+' kg'])],'required onchange="prc()"')}
 ${sel('oc','Contacto registrado',[['','Sin nombre / sin identificar'],...ppl.map(x=>[x.id,x.n])])}<p class=help>Elige a la persona de la lista. Si no está, deja "Sin nombre" o escribe su nombre a mano abajo.</p>
 ${inp('onm','O escribe el nombre a mano (opcional)')}
-${inp('ob','Peso bruto kg','number','required')}${inp('ot','Tara kg','number','value=0')}
 ${sel('ocu','Moneda',[['USD','USD'],['VES','Bolívares (tasa '+f(c.rate||1)+')']],'onchange="prc()"')}
-${inp('op','Precio por kg en la moneda elegida','number','required')}
+<div id=lns>${lnH()}</div><button type=button class="btn sec" onclick="addLn()">+ Agregar otro material</button>
 ${sel('omo','Forma de pago',[['full','Pago completo (sin deuda)'],['partial','Pago parcial (con deuda)'],['credit','A crédito (sin pago inicial)']])}
 <div id=opw hidden>${inp('oa','Abono inicial en la moneda elegida','number')}</div>
 ${sel('omt','Método de pago',[['Efectivo','Efectivo'],['Transferencia','Transferencia'],['Pago móvil','Pago móvil'],['Zelle','Zelle'],['Otro','Otro']])}
 <p class=calc id=ocalc></p><button class=b>Registrar</button></form>`:'<div class=card>Primero registra un material en Materiales.</div>'}
-<h3>Últimas ${b?'compras':'ventas'}</h3>${lst(rec,x=>opCard(k,x))}`}
-function opCard(k,x){const i=x.items[0]||{};return `<b>Cód. ${fo(x)} · ${e(opN(x))}</b><p class=mu>${dmy(x.d)} ${h12(x.h)}</p><p>${x.items.map(i=>e(matN(i.m))+' · '+f(i.k)+' kg').join('<br>')}</p><p>Total ${m(tot(x))}${x.cur==='VES'?' ('+bs(tot(x)*(x.rt||1))+')':''} · Pendiente ${m(bal(k,x))}</p>${x.x?`<span class=tag>CANCELADA</span><p class=help>Motivo: ${e(x.x.r)} · ${dmy(x.x.d)} ${h12(x.x.h)}</p>`:''}<div class=acts><button class=mini onclick="fac('${k}','${x.id}')">Comprobante</button>${x.x?'':`<button class="mini red" onclick="cancelOp('${k}','${x.id}')">Cancelar</button>`}</div>`}
-window.prc=()=>{const x=D.mats.find(y=>y.id===$('#om').value);if(!x)return;const r=$('#ocu').value==='VES'?(cfg().rate||1):1;$('#op').value=+((tab==='buy'?x.pc:x.pv)*r).toFixed(2);calc()};
-window.calc=()=>{if(!$('#opf'))return;const pw=$('#omo').value==='partial';$('#opw').hidden=!pw;$('#oa').required=pw;const net=n($('#ob').value)-n($('#ot').value),cur=$('#ocu').value,t=net*n($('#op').value);$('#ocalc').textContent=`Neto: ${f(net)} kg · Total: ${cur==='VES'?bs(t):m(t)}`};
-window.saveOp=async(ev,k)=>{ev.preventDefault();const g=id=>$('#'+id).value,net=n(g('ob'))-n(g('ot')),cur=g('ocu'),rt=cur==='VES'?(cfg().rate||1):1,pr=n(g('op')),pU=pr/rt,total=net*pU;
- if(!g('om'))return toast('Elige un material');if(net<=0)return toast('Revisa el peso: el neto debe ser mayor que 0');if(pr<=0)return toast('Escribe el precio por kg');
- if(k==='sale'&&net>stock(g('om'))+1e-9)return toast('Inventario insuficiente de '+matN(g('om'))+' ('+f(stock(g('om')))+' kg)');
+<h3>Últimas ${b?'compras':'ventas'}</h3>${rec.length?rec.map(x=>`<article class="${x.x?'cx':''}">${opCard(k,x)}</article>`).join(''):'<article>Sin registros.</article>'}`}
+function opCard(k,x){return `${x.x?'<span class=tag>CANCELADA</span><br>':''}<b>Cód. ${fo(x)} · ${e(opN(x))}</b><p class=mu>${dmy(x.d)} ${h12(x.h)}</p><p>${x.items.map(i=>e(matN(i.m))+' · '+f(i.k)+' kg').join('<br>')}</p><p>Total ${m(tot(x))}${x.cur==='VES'?' ('+bs(tot(x)*(x.rt||1))+')':''} · Pendiente ${m(bal(k,x))}</p>${x.x?`<p class=help style="color:#fca5a5">Motivo: ${e(x.x.r)} · ${dmy(x.x.d)} ${h12(x.x.h)}</p>`:''}<div class=acts><button class=mini onclick="fac('${k}','${x.id}')">Comprobante</button>${x.x?'':`<button class="mini red" onclick="cancelOp('${k}','${x.id}')">Cancelar</button>`}</div>`}
+function lnH(){return `<div class=ln style="background:var(--in);border-radius:18px;padding:14px 16px 16px;margin-top:16px"><div class=row style="align-items:center"><b class=lnt>Material</b><button type=button class="mini ghost lnx" onclick="rmLn(this)">Quitar</button></div><label>Material<select class=lm required onchange="prc(this)"><option value="">Selecciona un material</option>${D.mats.map(x=>`<option value="${x.id}">${e(x.n)} · ${f(stock(x.id))} kg</option>`).join('')}</select></label><label>Peso bruto kg<input class=lb type=number step=any min=0 inputmode=decimal required></label><label>Tara kg<input class=lt type=number step=any min=0 inputmode=decimal value=0></label><label>Precio por kg en la moneda elegida<input class=lp type=number step=any min=0 inputmode=decimal required></label><p class="help lnn"></p></div>`}
+const lns=()=>[...document.querySelectorAll('#lns .ln')].map(l=>({el:l,m:l.querySelector('.lm').value,b:n(l.querySelector('.lb').value),t:n(l.querySelector('.lt').value),p:n(l.querySelector('.lp').value)}));
+function num(){const L=document.querySelectorAll('#lns .ln');L.forEach((l,i)=>{l.querySelector('.lnt').textContent='Material '+(i+1);l.querySelector('.lnx').hidden=L.length<2})}
+window.addLn=()=>{$('#lns').insertAdjacentHTML('beforeend',lnH());num();calc();const l=[...document.querySelectorAll('#lns .ln')].pop();l.scrollIntoView({behavior:'smooth',block:'center'});l.querySelector('.lm').focus()};
+window.rmLn=b=>{b.closest('.ln').remove();num();calc()};
+window.prc=el=>{const r=$('#ocu').value==='VES'?(cfg().rate||1):1;(el?[el.closest('.ln')]:[...document.querySelectorAll('#lns .ln')]).forEach(l=>{const x=D.mats.find(y=>y.id===l.querySelector('.lm').value);if(x)l.querySelector('.lp').value=+((tab==='buy'?x.pc:x.pv)*r).toFixed(2)});calc()};
+window.calc=()=>{if(!$('#opf'))return;const pw=$('#omo').value==='partial';$('#opw').hidden=!pw;$('#oa').required=pw;const cur=$('#ocu').value,fm=v=>cur==='VES'?bs(v):m(v);let N=0,T=0;
+ lns().forEach(l=>{const net=l.b-l.t,st=net*l.p;N+=net;T+=st;l.el.querySelector('.lnn').textContent=`Neto ${f(net)} kg · Subtotal ${fm(st)}`});
+ $('#ocalc').textContent=`Neto total: ${f(N)} kg · Total: ${fm(T)}`};
+window.saveOp=async(ev,k)=>{ev.preventDefault();const g=id=>$('#'+id).value,cur=g('ocu'),rt=cur==='VES'?(cfg().rate||1):1,L=lns();
+ for(const[i,l]of L.entries()){const q='Material '+(i+1)+': ';if(!l.m)return toast(q+'elige el material');if(l.b-l.t<=0)return toast(q+'el peso neto debe ser mayor que 0');if(l.p<=0)return toast(q+'escribe el precio por kg')}
+ if(k==='sale'){const need={};L.forEach(l=>need[l.m]=(need[l.m]||0)+l.b-l.t);for(const id in need)if(need[id]>stock(id)+1e-9)return toast('Inventario insuficiente de '+matN(id)+' ('+f(stock(id))+' kg)')}
+ const items=L.map(l=>({m:l.m,b:l.b,t:l.t,k:+(l.b-l.t).toFixed(4),p:l.p/rt,pr:l.p})),total=items.reduce((s,i)=>s+i.k*i.p,0),pr=L.length===1?L[0].p:0;
  const mo=g('omo'),pa=mo==='full'?total:mo==='credit'?0:n(g('oa'))/rt;if(pa>total+1e-6)return toast('El abono es mayor que el total');
- const r={id:uid(),cod:rcod(),d:today(),h:now(),c:g('oc'),nm:g('onm').trim()||conN(g('oc')),items:[{m:g('om'),b:n(g('ob')),t:n(g('ot')),k:net,p:pU}],cur,pr,rt,por:S.u};
+ const r={id:uid(),cod:rcod(),d:today(),h:now(),c:g('oc'),nm:g('onm').trim()||conN(g('oc')),items,cur,pr,rt,por:S.u};
  put(k,r);if(pa>0)put('pay',{id:uid(),k,r:r.id,a:+pa.toFixed(6),d:r.d,h:r.h,mt:g('omt')});R();toast('Registrado');fac(k,r.id)};
 async function cancelar(k,id,motivo){const x=D[k].find(y=>y.id===id);if(!x||x.x)return;if(!await pinOK('PIN para cancelar la operación',1))return;
- try{await FS.collection(k).doc(id).update({x:{r:motivo,d:today(),h:now(),por:S.u}});toast('Operación cancelada')}catch(er){toast('Firebase no permitió cancelar ('+(er.code||'error')+')')}}
+ const cx={r:motivo,d:today(),h:now(),por:S.u};try{await FS.collection(k).doc(id).update({x:cx});const j=D[k].findIndex(y=>y.id===id);if(j>=0)D[k][j]={...D[k][j],x:cx};R();toast('Operación cancelada')}catch(er){toast('Firebase no permitió cancelar ('+(er.code||'error')+')')}}
+
 window.cancelOp=async(k,id)=>{const r=await ask('Cancelar operación',[{n:'r',l:'Motivo de la cancelación',t:'area'}],'Continuar',true);if(r&&r.r.trim())cancelar(k,id,r.r.trim())};
 window.cancelSel=()=>{const v=$('#cxo').value,mt=$('#cxm').value.trim();if(!v)return;if(!mt)return toast('Escribe el motivo');const[k,id]=v.split('|');cancelar(k,id,mt)};
 function deu(k){const s=k==='sale',L=A(k).filter(x=>bal(k,x)>0.005).sort((a,b)=>a.d.localeCompare(b.d)),T=L.reduce((a,x)=>a+bal(k,x),0);
@@ -242,7 +262,7 @@ window.addCon=ev=>{ev.preventDefault();put('con',{id:uid(),t:$('#ct').value,n:$(
 window.edCon=async id=>{const x=D.con.find(y=>y.id===id);if(!x)return;const r=await ask('Editar contacto',[{n:'n',l:'Nombre',v:x.n},{n:'t',l:'Tipo',t:'select',v:x.t,o:[['C','Cliente'],['P','Proveedor'],['A','Ambos']]},{n:'tel',l:'Teléfono',t:'tel',v:x.tel,req:false}],'Guardar');if(!r)return;put('con',{...x,n:r.n.trim()||x.n,t:r.t,tel:r.tel.trim()});R();toast('Guardado')};
 window.addExp=ev=>{ev.preventDefault();const a=n($('#em').value);if(a<=0)return toast('Escribe el monto');put('exp',{id:uid(),d:today(),h:now(),c:$('#ec').value.trim(),m:a,por:S.u});R();toast('Gasto registrado')};
 window.borra=async(c,id)=>{if(c==='mats'&&D.buy.concat(D.sale).some(t=>t.items.some(i=>i.m===id)))return toast('Ese material tiene operaciones: no se puede eliminar');if(!await pinOK('PIN para eliminar',1))return;
- try{await FS.collection(c).doc(id).update({del:{d:today(),h:now(),por:S.u}});toast('Eliminado')}catch(er){toast('Firebase no permitió eliminar ('+(er.code||'error')+')')}};
+ try{await FS.collection(c).doc(id).update({del:{d:today(),h:now(),por:S.u}});D[c]=D[c].filter(y=>y.id!==id);R();toast('Eliminado')}catch(er){toast('Firebase no permitió eliminar ('+(er.code||'error')+')')}};
 // reportes
 const rng=p=>[$('#'+p+'a').value,$('#'+p+'b').value],inR=(x,a,b)=>x.d>=a&&x.d<=b;
 window.rep=(k,p)=>{const[a,b]=rng(p),L=A(k).filter(x=>inR(x,a,b)).sort((x,y)=>(y.d+(y.h||'')).localeCompare(x.d+(x.h||''))),T=L.reduce((s,x)=>s+tot(x),0),KG=L.reduce((s,x)=>s+kg(x),0);
@@ -293,10 +313,13 @@ function start(u){UNS.forEach(fn=>fn());UNS=[];D=blank();
  if(!u){S=null;ST='out';R();return}
  const em=(u.email||'').toLowerCase();S={u:em,r:em===OWN?'admin':'op'};ST='load';R();const got=new Set();
  const to=setTimeout(()=>{if(ST==='load'){ST='in';R();toast('Conexión lenta: mostrando lo guardado')}},12000);
- COLS.forEach(c=>UNS.push(FS.collection(c).onSnapshot(s=>{D[c]=s.docs.map(d=>d.data()).filter(x=>!x.del);got.add(c);
+ COLS.forEach(c=>UNS.push(FS.collection(c).onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata.hasPendingWrites)HPW.add(c);else HPW.delete(c);
+  if(ST==='in'&&!s.docChanges().length){st();return}
+  D[c]=s.docs.map(d=>d.data()).filter(x=>!x.del);got.add(c);st();
   if(ST==='load'&&got.size===COLS.length){clearTimeout(to);ST='in';R()}else if(ST==='in')soft()},
   x=>{got.add(c);toast(x&&x.code==='permission-denied'?'Sin permiso para leer datos. Revisa las reglas de Firestore.':'Error al leer datos');if(ST==='load'&&got.size===COLS.length){clearTimeout(to);ST='in';R()}})))}
 if(!window.firebase){$('#app').innerHTML=hdr()+'<main><div class=card>No se pudo cargar la app. Revisa tu internet y recarga.</div></main>'}
-else{firebase.initializeApp(FIREBASE);AU=firebase.auth();FS=firebase.firestore();FS.enablePersistence({synchronizeTabs:true}).catch(()=>{});AU.onAuthStateChanged(start)}
+else{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ firebase.initializeApp(FIREBASE);AU=firebase.auth();FS=firebase.firestore();FS.enablePersistence({synchronizeTabs:true}).catch(()=>{});AU.onAuthStateChanged(start)}
 }
 </script></body></html>
