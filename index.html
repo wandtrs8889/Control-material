@@ -1,22 +1,25 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Control de Materiales</title>
-<meta name="theme-color" content="#1f7a4d">
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>El Cholo</title>
+<meta name="theme-color" content="#0f2444">
 <style>
-:root{--bg:#f4f6f3;--cd:#fff;--tx:#1d2a22;--mu:#66736b;--ac:#1f7a4d;--bd:#dce3de;--rd:#c0392b;--ac2:#a9d3bd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root{--bg:#111815;--cd:#1a241f;--tx:#e8efe9;--mu:#93a39a;--ac:#3fb67c;--bd:#2c3a33;--rd:#e66;--ac2:#2f6b4e;color-scheme:dark}}
+:root{--bg:#0b1628;--cd:#13284a;--tx:#fff;--mu:#9fb0c8;--ac:#14b8a6;--bd:#22406b;--rd:#f87171;--ac2:#5eead4;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:var(--ac);color:#fff}
+header{background:#0f2444;padding:22px 16px 18px;text-align:center}header h1{margin:0;font:900 clamp(30px,10vw,52px)/1.05 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:2px;display:flex;align-items:center;justify-content:center;gap:10px}
+.on-l{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-weight:700;font-size:20px}.on-l i{width:16px;height:16px;border-radius:50%;background:#22c55e;display:inline-block}.on-l.off i{background:#f87171}
+.out{display:block;width:100%;background:var(--ac);color:#0b1628;border:0;border-radius:16px;padding:16px;font:700 20px system-ui,-apple-system,Segoe UI,sans-serif;margin-bottom:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tile{background:var(--cd);border:0;border-radius:18px;color:var(--tx);padding:22px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:700 clamp(15px,4.6vw,20px) system-ui,-apple-system,Segoe UI,sans-serif;min-height:120px}.tile span:first-child{font-size:40px;line-height:1;color:var(--ac)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.top button{background:var(--cd);color:var(--tx);border:0;border-radius:12px;padding:10px 14px;font:600 15px system-ui,-apple-system,Segoe UI,sans-serif}.top b{font-size:19px}
 nav{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:var(--cd);border-bottom:1px solid var(--bd)}
 nav button{white-space:nowrap;background:none;border:1px solid var(--bd);color:var(--tx);border-radius:18px;padding:6px 12px;font:inherit}
 nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 main{padding:12px;max-width:900px;margin:auto}.cd{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
 h2{margin:0 0 10px;font-size:17px}h3{margin:12px 0 6px;font-size:15px}
 input,select,textarea{padding:8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:16px system-ui,-apple-system,Segoe UI,sans-serif;max-width:100%}
-button.b{background:var(--ac);color:#fff;border:0;border-radius:6px;padding:9px 14px;font:inherit}button.x{background:none;border:1px solid var(--bd);color:var(--rd);border-radius:6px;padding:5px 8px;font:inherit}
+button.b{background:var(--ac);color:#0b1628;font-weight:600;border:0;border-radius:6px;padding:9px 14px;font:inherit}button.x{background:none;border:1px solid var(--bd);color:var(--rd);border-radius:6px;padding:5px 8px;font:inherit}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.k{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:10px}.k small{color:var(--mu);display:block}.k b{display:block;font-size:19px}
 .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}.ln{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed var(--bd)}.ln input{width:90px}
 .sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu)}
 .sm{width:80px}.neg{color:var(--rd)}#t{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;display:none;z-index:30;max-width:90vw;text-align:center}
-#fv{position:fixed;inset:0;background:rgba(0,0,0,.55);overflow:auto;padding:14px;z-index:20}#fv .p{background:var(--cd);color:var(--tx);max-width:420px;margin:auto;border-radius:10px;padding:14px}#fv a.b{text-decoration:none;display:inline-block}
+#fv{position:fixed;inset:0;background:rgba(0,0,0,.55);overflow:auto;padding:14px;z-index:20}#fv .p{background:var(--cd);color:var(--tx);max-width:420px;margin:auto;border-radius:10px;padding:14px}#fv a.b{text-decoration:none;display:inline-block;background:#1f7a4d;color:#fff}
 @media print{body>*:not(#fv){display:none!important}#fv{position:static;background:#fff;padding:0}#fv .p{background:#fff;color:#000;max-width:none}.np{display:none!important}}
 .lg{max-width:340px;margin:14vh auto}.lg input{width:100%;margin-bottom:8px}.lg a{color:var(--ac)}
 #fv .fac{padding:0;overflow:hidden;background:#f4f6f3;color:#1d2a22}.fh{background:#1f7a4d;color:#fff;padding:12px 14px;font-size:16px}.fb{padding:12px 14px}.fm{display:block;color:#66736b;font-size:13px}
@@ -44,13 +47,15 @@ const FIREBASE={
 };
 // 2) Tu correo: tú serás el dueño y administrador.
 const DUENO="breawilliam67@gmail.com";
+// 3) Nombre del negocio (sale arriba y en las facturas).
+const NEGOCIO="EL CHOLO";
 // =====================================================
 
 const $=s=>document.querySelector(s);
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COLS=['mats','con','buy','sale','exp','pay','allow'],DATA=['mats','con','buy','sale','exp','pay'],blank=()=>({mats:[],con:[],buy:[],sale:[],exp:[],pay:[],allow:[]});
+const COLS=['mats','con','buy','sale','exp','pay'],DATA=['mats','con','buy','sale','exp','pay'],blank=()=>({mats:[],con:[],buy:[],sale:[],exp:[],pay:[],allow:[]});
 const OWN=DUENO.trim().toLowerCase();
-let D=blank(),S=null,ST='load',tab='dash',PEND=false,UNS=[],AU=null,FS=null;
+let D=blank(),S=null,ST='load',tab='home',ONL=navigator.onLine,PEND=false,UNS=[],AU=null,FS=null;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const nfo=k=>D[k].reduce((s,x)=>Math.max(s,x.fo||0),0)+1;
 const clean=x=>JSON.parse(JSON.stringify(x));
@@ -73,18 +78,25 @@ function dl(c,i,el){if(!el.dataset.s){el.dataset.s=1;el.textContent='¿Seguro?';
 // ---------- Cuentas ----------
 const AE=c=>({'auth/invalid-credential':'Correo o contraseña incorrectos','auth/invalid-login-credentials':'Correo o contraseña incorrectos','auth/wrong-password':'Correo o contraseña incorrectos','auth/user-not-found':'Correo o contraseña incorrectos','auth/email-already-in-use':'Ese correo ya tiene cuenta: usa Entrar','auth/weak-password':'La contraseña debe tener al menos 6 caracteres','auth/invalid-email':'Correo no válido','auth/missing-password':'Escribe tu contraseña','auth/network-request-failed':'Sin conexión a internet','auth/too-many-requests':'Demasiados intentos, espera un momento','auth/unauthorized-domain':'Falta autorizar este sitio en Firebase (Authentication > Configuración > Dominios autorizados)','auth/operation-not-allowed':'Activa "Correo electrónico/contraseña" en Firebase Authentication'}[c]||('Error: '+c));
 async function login(){try{await AU.signInWithEmailAndPassword($('#u').value.trim(),$('#p').value)}catch(x){toast(AE(x.code))}}
-async function crear(){const u=$('#u').value.trim(),p=$('#p').value;if(!u||p.length<6)return toast('Escribe tu correo y una contraseña de al menos 6 caracteres');try{await AU.createUserWithEmailAndPassword(u,p);toast('Cuenta creada')}catch(x){toast(AE(x.code))}}
+async function crearX(){const u=$('#u').value.trim(),p=$('#p').value;if(!u||p.length<6)return toast('Escribe tu correo y una contraseña de al menos 6 caracteres');try{await AU.createUserWithEmailAndPassword(u,p);toast('Cuenta creada')}catch(x){toast(AE(x.code))}}
 async function olvido(){const u=$('#u').value.trim();if(!u)return toast('Escribe tu correo arriba');try{await AU.sendPasswordResetEmail(u);toast('Te enviamos un correo para cambiar la contraseña')}catch(x){toast(AE(x.code))}}
 function salir(){AU.signOut()}
 
-const TABS=[['dash','Dashboard'],['met','Métricas'],['mat','Materiales'],['buy','Compras'],['sale','Ventas'],['inv','Inventario'],['con','Contactos'],['exp','Gastos'],['deu','Deudas'],['rep','Reportes']];
+const HOUSE='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 11 12 3l9 8v10H3z"/></svg>',GEAR='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';
+const TABS=[['dash',HOUSE,'Inicio'],['buy','🛒','Compra'],['sale','💵','Venta'],['mat','📦','Materiales'],['con','👥','Contactos'],['exp','👛','Gastos'],['caja','💰','Caja'],['met','📊','Métricas'],['usr',GEAR,'Ajustes'],['cob','↙','Por cobrar'],['pag','↗','Por pagar'],['inv','⚖️','Inventario'],['rep','📋','Reportes']];
+function hdr(){return `<header><h1><span aria-hidden="true">♻️</span>${e(NEGOCIO)}</h1><div class="on-l ${ONL?'':'off'}"><i></i><span>${ONL?'En línea':'Sin conexión'}</span></div></header>`}
+function onl(v){ONL=v;const x=$('.on-l');if(x){x.className='on-l'+(v?'':' off');x.lastChild.textContent=v?'En línea':'Sin conexión'}}
+addEventListener('online',()=>onl(true));addEventListener('offline',()=>onl(false));
+function ir(t){tab=t;R();scrollTo(0,0)}
 function R(){const a=$('#app');PEND=false;
  if(!FIREBASE.apiKey){a.innerHTML=`<div class="cd lg"><h2>Falta configurar</h2><p>Abre el archivo <b>index.html</b> y pega los datos de tu proyecto de Firebase en la parte que dice "CONFIGURA AQUÍ".</p></div>`;return}
  if(ST==='load'){a.innerHTML='<div class="cd lg"><h2>Cargando…</h2></div>';return}
- if(ST==='out'){a.innerHTML=`<div class="cd lg"><h2>Control de Materiales</h2><input id=u type=email placeholder="Correo" autocomplete=username><input id=p type=password placeholder="Contraseña" autocomplete=current-password><button class=b onclick="login()">Entrar</button><p><small>¿Primera vez? <a href="#" onclick="crear();return false">Crear mi cuenta</a> con el correo que te autorizaron.<br><a href="#" onclick="olvido();return false">Olvidé mi contraseña</a></small></p></div>`;return}
+ if(ST==='out'){a.innerHTML=`${hdr()}<div class="cd lg" style="margin-top:6vh"><h2>Iniciar sesión</h2><input id=u type=email placeholder="Correo" autocomplete=username><input id=p type=password placeholder="Contraseña" autocomplete=current-password><button class=b onclick="login()">Entrar</button><p><small><a href="#" onclick="olvido();return false">Olvidé mi contraseña</a></small></p></div>`;return}
  if(ST==='denied'){a.innerHTML=`<div class="cd lg"><h2>Sin acceso</h2><p>El correo <b>${e(S.u)}</b> todavía no está autorizado. Pide al administrador que lo agregue en la pestaña Usuarios y vuelve a entrar.</p><button class=b onclick="salir()">Salir</button></div>`;return}
- const T=S.r==='admin'?[...TABS,['usr','Usuarios']]:TABS;
- a.innerHTML=`<header><b>Control de Materiales</b><span style="display:flex;gap:6px;align-items:center;min-width:0"><small style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e(S.u)}</small><button class=x style="color:#fff;border-color:#fff8" onclick="salir()">Salir</button></span></header><nav>${T.map(t=>`<button class="${t[0]===tab?'on':''}" onclick="tab='${t[0]}';R()">${t[1]}</button>`).join('')}</nav><main>${V[tab]()}</main>`;
+ const T=S.r==='admin'?TABS:TABS.filter(t=>t[0]!=='usr');
+ if(tab==='home'||!T.some(t=>t[0]===tab)){tab='home';a.innerHTML=`${hdr()}<main><button class=out onclick="salir()">Cerrar sesión</button><div class=tiles>${T.map(t=>`<button class=tile onclick="ir('${t[0]}')"><span aria-hidden="true">${t[1]}</span><span>${t[2]}</span></button>`).join('')}</div><p style="text-align:center;color:var(--mu);font-size:13px;margin-top:16px">${e(S.u)}</p></main>`;return}
+ const tt=T.find(t=>t[0]===tab);
+ a.innerHTML=`${hdr()}<main><div class=top><button onclick="ir('home')">← Menú</button><b>${tt[2]}</b></div>${V[tab]()}</main>`;
  if(tab==='buy'||tab==='sale')addLn()}
 const mo=()=>today().slice(0,7);
 const V={
@@ -93,7 +105,7 @@ dash(){const B=D.buy.filter(x=>x.d.startsWith(mo())),Vs=D.sale.filter(x=>x.d.sta
  const pp=D.buy.reduce((s,x)=>s+tot(x)-paid('buy',x.id),0),pc=D.sale.reduce((s,x)=>s+tot(x)-paid('sale',x.id),0);
  const val=D.mats.reduce((s,x)=>s+Math.max(0,stock(x.id))*x.pc,0);
  const K=(a,b,c='')=>`<div class=k><small>${a}</small><b class="${c}">${b}</b></div>`;
- const vacio=!DATA.some(k=>D[k].length)&&S.r==='admin'?`<div class=cd style="border-color:var(--ac)"><b>¿Vienes de la versión anterior?</b><p style="margin:6px 0"><small>Ve a la pestaña Usuarios, sección Respaldo, e importa el archivo que descargaste.</small></p></div>`:'';
+ const vacio=!DATA.some(k=>D[k].length)&&S.r==='admin'?`<div class=cd style="border-color:var(--ac)"><b>¿Vienes de la versión anterior?</b><p style="margin:6px 0"><small>Ve a Ajustes, sección Respaldo, e importa el archivo que descargaste.</small></p></div>`:'';
  return `${vacio}<h2>Dashboard · ${mo()}</h2><div class=g>${K('Compras del mes',m(cb))}${K('Ventas del mes',m(vs))}${K('Gastos del mes',m(gs))}${K('Utilidad del mes',m(vs-cb-gs),vs-cb-gs<0?'neg':'')}${K('Por pagar',m(pp))}${K('Por cobrar',m(pc))}${K('Valor inventario',m(val))}</div><div class=cd style="margin-top:12px"><h3>Existencias</h3>${tb(['Material','Kg'],D.mats.map(x=>[e(x.n),f(stock(x.id))]))}</div>`},
 mat(){return `<div class=cd><h2>Materiales y precios</h2><div class=r><input id=mn placeholder="Material"><input id=mc class=sm type=number placeholder="Compra $/kg"><input id=mv class=sm type=number placeholder="Venta $/kg"><button class=b onclick="addMat()">Agregar</button></div>${tb(['Material','Compra $/kg','Venta $/kg',''],D.mats.map(x=>[e(x.n),`<input class=sm type=number value="${e(x.pc)}" onchange="setP('${x.id}','pc',this.value)">`,`<input class=sm type=number value="${e(x.pv)}" onchange="setP('${x.id}','pv',this.value)">`,dlb('mats',x.id)]))}</div>`},
 met(){const M=window.MM||mo(),Y=+M.slice(0,4),Mo=+M.slice(5),ms=[...Array(6)].map((_,j)=>{const d=new Date(Y,Mo-6+j,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}),pv=ms[4];
@@ -122,13 +134,17 @@ buy(){return form('buy')},sale(){return form('sale')},
 inv(){return `<div class=cd><h2>Inventario (kg)</h2>${tb(['Material','Comprado','Vendido','Existencia','Valor'],D.mats.map(x=>{const c=D.buy.reduce((s,b)=>s+b.items.filter(i=>i.m===x.id).reduce((a,i)=>a+i.k,0),0),v=D.sale.reduce((s,b)=>s+b.items.filter(i=>i.m===x.id).reduce((a,i)=>a+i.k,0),0);return [e(x.n),f(c),f(v),`<b>${f(c-v)}</b>`,m((c-v)*x.pc)]}))}</div>`},
 con(){return `<div class=cd><h2>Contactos</h2><div class=r><select id=ct><option value=P>Proveedor</option><option value=C>Cliente</option></select><input id=cnm placeholder="Nombre"><input id=ctl placeholder="Teléfono"><button class=b onclick="addCon()">Agregar</button></div>${tb(['Tipo','Nombre','Teléfono',''],D.con.map(x=>[x.t==='P'?'Proveedor':'Cliente',e(x.n),e(x.tel),dlb('con',x.id)]))}</div>`},
 exp(){return `<div class=cd><h2>Gastos</h2><div class=r><input id=ed type=date value="${today()}"><input id=ec placeholder="Concepto"><input id=em class=sm type=number placeholder="Monto"><button class=b onclick="addExp()">Agregar</button></div>${tb(['Fecha','Concepto','Monto',''],[...D.exp].sort((a,b)=>a.d<b.d?1:-1).map(x=>[x.d,e(x.c),m(x.m),dlb('exp',x.id)]))}</div>`},
-deu(){const sec=(k,t,l)=>{const rows=D[k].map(x=>[x,tot(x)-paid(k,x.id)]).filter(a=>a[1]>0.005).map(([x,s])=>[x.d,cn(x.c),m(tot(x)),m(paid(k,x.id)),`<b class=neg>${m(s)}</b>`,`<input class=sm id="ab_${x.id}" type=number placeholder="Abono"><button class=b onclick="abono('${k}','${x.id}')">Abonar</button>`]);return `<div class=cd><h2>${t}</h2>${tb(['Fecha',l,'Total','Abonado','Saldo',''],rows)}</div>`};
- return sec('buy','Por pagar a proveedores','Proveedor')+sec('sale','Por cobrar a clientes','Cliente')},
+cob(){return V.deuS('sale','Por cobrar a clientes','Cliente')},pag(){return V.deuS('buy','Por pagar a proveedores','Proveedor')},
+caja(){const d=window.CD||today(),P=D.pay.filter(p=>p.d===d),G=D.exp.filter(x=>x.d===d),ci=P.filter(p=>p.k==='sale').reduce((s,p)=>s+p.a,0),co=P.filter(p=>p.k==='buy').reduce((s,p)=>s+p.a,0),gs=G.reduce((s,x)=>s+n(x.m),0),bal=ci-co-gs;
+ const ref=p=>{const t=D[p.k].find(x=>x.id===p.r);return t?cn(t.c)+' · N.º '+String(t.fo||0).padStart(4,'0'):'—'};
+ const K=(a,b,c='')=>`<div class=k><small>${a}</small><b class="${c}">${b}</b></div>`;
+ return `<div class=r><input type=date value="${d}" aria-label="Día" onchange="CD=this.value;R()"></div><div class=g>${K('Entró (cobros)',m(ci))}${K('Salió (pagos)',m(co))}${K('Gastos',m(gs))}${K('Balance del día',m(bal),bal<0?'neg':'')}</div><div class=cd style="margin-top:12px"><h3>Movimientos del día</h3>${tb(['Tipo','Detalle','Monto'],[...P.map(p=>[p.k==='sale'?'Cobro':'Pago',ref(p),`<span class="${p.k==='sale'?'':'neg'}">${p.k==='sale'?'+':'−'}${m(p.a)}</span>`]),...G.map(x=>['Gasto',e(x.c),`<span class=neg>−${m(x.m)}</span>`])])}</div>`},
+deuS(k,t,l){const rows=D[k].map(x=>[x,tot(x)-paid(k,x.id)]).filter(a=>a[1]>0.005).map(([x,s])=>[x.d,cn(x.c),m(tot(x)),m(paid(k,x.id)),`<b class=neg>${m(s)}</b>`,`<input class=sm id="ab_${x.id}" type=number placeholder="Abono"><button class=b onclick="abono('${k}','${x.id}')">Abonar</button>`]);return `<div class=cd><h2>${t}</h2>${tb(['Fecha',l,'Total','Abonado','Saldo',''],rows)}</div>`},
 rep(){const a=window.RA||today().slice(0,8)+'01',b=window.RB||today(),inr=x=>x.d>=a&&x.d<=b;
  const B=D.buy.filter(inr),Vs=D.sale.filter(inr),G=D.exp.filter(inr),cb=B.reduce((s,x)=>s+tot(x),0),vs=Vs.reduce((s,x)=>s+tot(x),0),gs=G.reduce((s,x)=>s+n(x.m),0);
  const pm=D.mats.map(x=>{const q=(L,t)=>L.reduce((s,y)=>s+y.items.filter(i=>i.m===x.id).reduce((p,i)=>p+(t?i.k*i.p:i.k),0),0);return [e(x.n),f(q(B)),m(q(B,1)),f(q(Vs)),m(q(Vs,1))]});
  return `<div class=cd><h2>Reportes</h2><div class=r>Del <input type=date value="${a}" onchange="RA=this.value;R()"> al <input type=date value="${b}" onchange="RB=this.value;R()"></div>${tb(['Concepto','Monto'],[['Compras',m(cb)],['Ventas',m(vs)],['Gastos',m(gs)],['<b>Utilidad</b>',`<b class="${vs-cb-gs<0?'neg':''}">${m(vs-cb-gs)}</b>`]])}<h3>Por material</h3>${tb(['Material','Kg comprados','Compras','Kg vendidos','Ventas'],pm)}<h3>Gastos</h3>${tb(['Fecha','Concepto','Monto'],G.map(x=>[x.d,e(x.c),m(x.m)]))}</div>`},
-usr(){return `<div class=cd><h2>Personas autorizadas</h2><p style="margin:0 0 8px"><small>Agrega el correo de la persona. Luego ella abre la app y toca "Crear mi cuenta" con ese mismo correo.</small></p><div class=r><input id=nu type=email placeholder="Correo"><select id=nr><option value=op>Operador</option><option value=admin>Administrador</option></select><button class=b onclick="addUsr()">Autorizar</button></div>${tb(['Correo','Rol',''],[[e(OWN),'Dueño',S.u===OWN?'(tú)':''],...D.allow.filter(x=>x.e!==OWN).map(x=>[e(x.e),x.r==='admin'?'Administrador':'Operador',x.e===S.u?'(tú)':dlb('allow',x.id)])])}</div>
+usr(){return `<div class=cd><h2>Usuarios</h2><p style="margin:0"><small>Las cuentas se crean solo en Firebase: Authentication &gt; Usuarios &gt; Agregar usuario. El dueño (${e(OWN)}) es administrador; las demás cuentas entran como operadores y no ven Ajustes ni pueden borrar.</small></p></div>
 <div class=cd><h2>Respaldo</h2><p style="margin:0 0 8px"><small>Descarga una copia de todos tus datos para guardarla donde quieras. Para pasar tus datos de la versión anterior, importa aquí el archivo que descargaste. Al importar no se duplican registros.</small></p><div class=r><button class=b onclick="exportar()">Descargar respaldo</button><label class=bo>Importar archivo<input type=file accept=".json,application/json,text/plain" hidden onchange="impFile(this)"></label></div><textarea id=imt rows=3 style="width:100%" placeholder="…o pega aquí el texto del respaldo"></textarea><div class=r style="margin-top:6px"><button class=bo onclick="imp($('#imt').value)">Importar texto pegado</button></div></div>`}};
 function form(k){const b=k==='buy';return `<div class=cd><h2>${b?'Nueva compra':'Nueva venta'}</h2><div class=r><select id=fc><option value="">${b?'Proveedor':'Cliente'}…</option>${D.con.filter(c=>c.t===(b?'P':'C')).map(c=>`<option value="${c.id}">${e(c.n)}</option>`).join('')}</select><input id=fd type=date value="${today()}"></div><div id=ls></div><button class=x style="color:var(--tx)" onclick="addLn()">+ Material</button><p>Total: <b id=tt>$0</b></p><div class=r>Pagado ahora: <input id=fp class=sm type=number placeholder="0"><button class=b onclick="saveT('${k}')">Guardar</button></div></div><div class=cd><h2>Historial</h2>${tb(['N.º','Fecha',b?'Proveedor':'Cliente','Kg','Total','Saldo',''],[...D[k]].sort((x,y)=>(y.fo||0)-(x.fo||0)).slice(0,60).map(x=>[String(x.fo||0).padStart(4,'0'),x.d,cn(x.c),f(kg(x)),m(tot(x)),m(tot(x)-paid(k,x.id)),`<button class=x style="color:var(--tx)" onclick="fac('${k}','${x.id}')">Factura</button> `+dlb(k,x.id)]))}</div>`}
 function addLn(){const b=tab==='buy',o=D.mats.map(x=>`<option value="${x.id}">${e(x.n)}</option>`).join('');
@@ -163,14 +179,14 @@ function imp(txt){let r;try{r=JSON.parse(String(txt||'').trim())}catch(_){return
 function fac(k,i){const t=D[k].find(x=>x.id===i),c=D.con.find(x=>x.id===t.c)||{n:'—',tel:''},T=tot(t),P=paid(k,i),b=k==='buy',nm=x=>(D.mats.find(y=>y.id===x)||{n:'—'}).n,fo=String(t.fo||0).padStart(4,'0');
  const tx=`*${b?'Comprobante de compra':'Factura de venta'} N.º ${fo}*\nFecha: ${dmy(t.d)}\n${b?'Proveedor':'Cliente'}: ${c.n}\n`+t.items.map(x=>`- ${nm(x.m)}: ${f(x.k)} kg x ${m(x.p)} = ${m(x.k*x.p)}`).join('\n')+`\n*Total: ${m(T)}*\nAbonado: ${m(P)}\nSaldo: ${m(T-P)}`;
  const ph=String(c.tel||'').replace(/\D/g,''),d=document.createElement('div');d.id='fv';
- d.innerHTML=`<div class="p fac"><div class=fh><b>Control de Materiales</b></div><div class=fb><h2 style="margin:0;font-size:20px">${b?'Comprobante de compra':'Factura de venta'}</h2><span class=fm>N.º ${fo} · ${e(dmy(t.d))}</span><div class=fc><span class=fm>${b?'Proveedor':'Cliente'}</span><div style="font-weight:700;font-size:17px;margin-bottom:6px">${e(c.n)}</div>${t.items.map(x=>`<div class=fr><span>${e(nm(x.m))}<span class=fm>${f(x.k)} kg × ${m(x.p)}${b?` · bruto ${f(x.b)}, tara ${f(x.t)}`:''}</span></span><b>${m(x.k*x.p)}</b></div>`).join('')}</div><div class=ft><div><span>Total</span><span class=big>${m(T)}</span></div><div><span>Abonado</span><span>${m(P)}</span></div><div><span>Saldo pendiente</span><span>${m(T-P)}</span></div></div><div class="r np"><a class=b target=_blank rel=noopener href="https://wa.me/${ph}?text=${encodeURIComponent(tx)}">WhatsApp</a><button class=bo onclick="facImg('${k}','${i}')">Imagen</button><button class=bo onclick="window.print()">Imprimir</button><button class=x onclick="$('#fv').remove()">Cerrar</button></div>${ph?'':'<span class="np fm">Este contacto no tiene teléfono: WhatsApp te dejará elegir el chat.</span>'}</div></div>`;document.body.appendChild(d)}
+ d.innerHTML=`<div class="p fac"><div class=fh><b>${e(NEGOCIO)}</b></div><div class=fb><h2 style="margin:0;font-size:20px">${b?'Comprobante de compra':'Factura de venta'}</h2><span class=fm>N.º ${fo} · ${e(dmy(t.d))}</span><div class=fc><span class=fm>${b?'Proveedor':'Cliente'}</span><div style="font-weight:700;font-size:17px;margin-bottom:6px">${e(c.n)}</div>${t.items.map(x=>`<div class=fr><span>${e(nm(x.m))}<span class=fm>${f(x.k)} kg × ${m(x.p)}${b?` · bruto ${f(x.b)}, tara ${f(x.t)}`:''}</span></span><b>${m(x.k*x.p)}</b></div>`).join('')}</div><div class=ft><div><span>Total</span><span class=big>${m(T)}</span></div><div><span>Abonado</span><span>${m(P)}</span></div><div><span>Saldo pendiente</span><span>${m(T-P)}</span></div></div><div class="r np"><a class=b target=_blank rel=noopener href="https://wa.me/${ph}?text=${encodeURIComponent(tx)}">WhatsApp</a><button class=bo onclick="facImg('${k}','${i}')">Imagen</button><button class=bo onclick="window.print()">Imprimir</button><button class=x onclick="$('#fv').remove()">Cerrar</button></div>${ph?'':'<span class="np fm">Este contacto no tiene teléfono: WhatsApp te dejará elegir el chat.</span>'}</div></div>`;document.body.appendChild(d)}
 const cutT=(g,t,w)=>{t=String(t);if(g.measureText(t).width<=w)return t;while(t&&g.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
 async function facImg(k,i){const t=D[k].find(x=>x.id===i);if(!t)return;const c=D.con.find(x=>x.id===t.c)||{n:'—'},T=tot(t),P=paid(k,i),b=k==='buy',nm=x=>(D.mats.find(y=>y.id===x)||{n:'—'}).n,fo=String(t.fo||0).padStart(4,'0');
  const W=1080,RH=104,cy=330,chh=150+t.items.length*RH,ty=cy+chh+30,H=ty+310;
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),F=(w,s)=>w+' '+s+'px system-ui,-apple-system,"Segoe UI",sans-serif';
  const rr=(x,y,w,h,r,col)=>{g.fillStyle=col;g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);g.fill()};
  g.fillStyle='#f4f6f3';g.fillRect(0,0,W,H);g.fillStyle='#1f7a4d';g.fillRect(0,0,W,140);
- g.fillStyle='#fff';g.font=F(700,44);g.fillText('Control de Materiales',60,88);
+ g.fillStyle='#fff';g.font=F(700,44);g.fillText(NEGOCIO,60,88);
  g.fillStyle='#1d2a22';g.font=F(700,56);g.fillText(b?'Comprobante de compra':'Factura de venta',60,230);
  g.fillStyle='#66736b';g.font=F(400,32);g.fillText('N.º '+fo+' · '+dmy(t.d),60,282);
  rr(40,cy,W-80,chh,24,'#fff');g.strokeStyle='#dce3de';g.lineWidth=2;g.stroke();
@@ -194,8 +210,7 @@ async function facImg(k,i){const t=D[k].find(x=>x.id===i);if(!t)return;const c=D
  AU.onAuthStateChanged(async u=>{UNS.forEach(fn=>fn());UNS=[];D=blank();
   if(!u){S=null;ST='out';R();return}
   const em=(u.email||'').toLowerCase();let r=null;
-  if(em===OWN)r='admin';else{try{const d=await FS.collection('allow').doc(em).get();if(d.exists)r=d.data().r==='admin'?'admin':'op'}catch(_){}}
-  if(!r){S={u:em};ST='denied';R();return}
+  r=em===OWN?'admin':'op';
   S={u:em,r};ST='load';R();const got=new Set();
   const to=setTimeout(()=>{if(ST==='load'){ST='in';R();toast('Conexión lenta: mostrando lo que hay guardado')}},12000);
   COLS.forEach(c=>UNS.push(FS.collection(c).onSnapshot(s=>{D[c]=s.docs.map(d=>d.data());got.add(c);
