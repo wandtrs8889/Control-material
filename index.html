@@ -118,9 +118,13 @@ function ask(title,fields,ok='Aceptar',danger=false){return new Promise(res=>{co
  document.body.appendChild(w);const fm=w.querySelector('form');const end=v=>{w.remove();res(v)};
  fm.onsubmit=ev=>{ev.preventDefault();end(Object.fromEntries(new FormData(fm)))};w.querySelector('#mdc').onclick=()=>end(null);
  setTimeout(()=>{const i=fm.querySelector('input,textarea,select');if(i)i.focus()},50)})}
-async function pinOK(msg){const c=cfg();if(!c.pin){toast('Aún no tienes PIN. Créalo en Ajustes > PIN.');return true}
- const r=await ask(msg||'Escribe tu PIN',[{n:'p',l:'PIN',t:'password'}],'Confirmar');if(!r)return false;
- if(await hash(r.p)===c.pin)return true;toast('PIN incorrecto');return false}
+// El PIN lo revisa Firebase (reglas de Firestore), no la app.
+async function pinOK(msg,accion){const c=cfg();if(!c.pinSet){if(accion){toast('Primero crea el PIN en Ajustes > PIN');return false}return true}
+ const r=await ask(msg||'Escribe tu PIN',[{n:'p',l:'PIN',t:'password'}],'Confirmar');if(!r)return false;return verPin(r.p)}
+async function verPin(p){if(!navigator.onLine){toast('Necesitas internet para verificar el PIN');return false}
+ const uid=AU.currentUser.uid,TS=firebase.firestore.FieldValue.serverTimestamp();
+ try{await FS.collection('pinchk').doc(uid).set({ph:await hash(p),at:TS})}catch(_){toast('Espera unos segundos e inténtalo otra vez');return false}
+ try{await FS.collection('pinok').doc(uid).set({at:TS});return true}catch(_){toast('PIN incorrecto');return false}}
 
 // ---------- Cuentas ----------
 const AE=c=>({'auth/invalid-credential':'Correo o contraseña incorrectos','auth/invalid-login-credentials':'Correo o contraseña incorrectos','auth/wrong-password':'Correo o contraseña incorrectos','auth/user-not-found':'Correo o contraseña incorrectos','auth/invalid-email':'Correo no válido','auth/missing-password':'Escribe tu contraseña','auth/network-request-failed':'Sin conexión a internet','auth/too-many-requests':'Demasiados intentos, espera un momento','auth/user-disabled':'Esta cuenta está desactivada','auth/unauthorized-domain':'Falta autorizar este sitio en Firebase (Dominios autorizados)'}[c]||('Error: '+c));
@@ -187,7 +191,7 @@ usr(){const c=cfg(),t0=today(),m1=t0.slice(0,8)+'01',rg=p=>`<label>Desde<input t
 <details><summary>👛 Gastos por fechas</summary><div>${rg('rg')}<button class=b onclick="repG()">Ver</button><div class=res id=rgr></div></div></details>
 <details><summary>👤 Por persona y fechas</summary><div><label>Persona<select id=rpp>${[...new Set([...D.con.map(x=>x.n),...A('buy').map(opN),...A('sale').map(opN)])].sort().map(x=>`<option>${e(x)}</option>`).join('')}</select></label>${rg('rp')}<button class=b onclick="repP()">Ver</button><div class=res id=rpr></div></div></details>
 <details><summary>❌ Cancelar una operación</summary><div><label>Operación<select id=cxo>${ops.map(([k,x])=>`<option value="${k}|${x.id}">${k==='buy'?'Compra':'Venta'} N.º ${fo(x)} · ${e(opN(x))} · ${m(tot(x))} · ${dmy(x.d)}</option>`).join('')||'<option value="">No hay operaciones</option>'}</select></label><label>Motivo de la cancelación<textarea id=cxm rows=3></textarea></label><button class="b danger" onclick="cancelSel()">Cancelar operación</button><p class=help>Pide el PIN. La operación queda marcada como CANCELADA con su motivo y deja de contar en inventario, deudas y totales.</p></div></details>
-<details><summary>🔑 PIN para cancelar</summary><div><p class=help>${c.pin?'Ya tienes un PIN. Para cambiarlo escribe el actual.':'Todavía no tienes PIN. Crea uno de 4 a 6 números.'}</p>${c.pin?'<label>PIN actual<input id=pa type=password inputmode=numeric autocomplete=off></label>':''}<label>PIN nuevo<input id=pn type=password inputmode=numeric autocomplete=off></label><label>Repite el PIN nuevo<input id=pr type=password inputmode=numeric autocomplete=off></label><button class=b onclick="setPin()">Guardar PIN</button></div></details>
+<details><summary>🔑 PIN para cancelar</summary><div><p class=help>${c.pinSet?'Ya tienes un PIN guardado en Firebase. Para cambiarlo escribe el actual.':'Todavía no tienes PIN. Crea uno de 4 a 6 números. Se guarda cifrado en Firebase y nadie lo puede leer.'}</p>${c.pinSet?'<label>PIN actual<input id=pa type=password inputmode=numeric autocomplete=off></label>':''}<label>PIN nuevo<input id=pn type=password inputmode=numeric autocomplete=off></label><label>Repite el PIN nuevo<input id=pr type=password inputmode=numeric autocomplete=off></label><button class=b onclick="setPin()">Guardar PIN</button></div></details>
 <div class=card><p style="margin:0">Tasa actual: <b>${f(c.rate||1)} Bs por USD</b></p><label>Bolívares por dólar<input id=tasa type=number step=any min=0 inputmode=decimal></label><button class=b onclick="setTasa()">Actualizar tasa</button></div>
 <details><summary>🔄 Recalcular inventario y deudas</summary><div><p class=help>El inventario y las deudas se calculan solos con cada operación. Si ves algo raro, toca el botón para volver a leer todo desde la nube.</p><button class=b onclick="recalc()">Recalcular</button></div></details>
 <details><summary>💾 Respaldo</summary><div><p class=help>Descarga una copia de todo, o importa un respaldo (por ejemplo, el de la versión de Claude). Al importar no se duplican registros.</p><button class=b onclick="exportar()">Descargar respaldo</button><label class="btn sec" style="text-align:center">Importar archivo<input type=file accept=".json,application/json,text/plain" hidden onchange="impFile(this)"></label><label>…o pega el texto del respaldo<textarea id=imt rows=3></textarea></label><button class="btn sec" onclick="imp($('#imt').value)">Importar texto pegado</button></div></details>
@@ -216,7 +220,8 @@ window.saveOp=async(ev,k)=>{ev.preventDefault();const g=id=>$('#'+id).value,net=
  const mo=g('omo'),pa=mo==='full'?total:mo==='credit'?0:n(g('oa'))/rt;if(pa>total+1e-6)return toast('El abono es mayor que el total');
  const r={id:uid(),fo:nfo(k),d:today(),h:now(),c:g('oc'),nm:g('onm').trim()||conN(g('oc')),items:[{m:g('om'),b:n(g('ob')),t:n(g('ot')),k:net,p:pU}],cur,pr,rt,por:S.u};
  put(k,r);if(pa>0)put('pay',{id:uid(),k,r:r.id,a:+pa.toFixed(6),d:r.d,h:r.h,mt:g('omt')});R();toast('Registrado');fac(k,r.id)};
-async function cancelar(k,id,motivo){const x=D[k].find(y=>y.id===id);if(!x||x.x)return;if(!await pinOK('PIN para cancelar la operación'))return;put(k,{...x,x:{r:motivo,d:today(),h:now(),por:S.u}});R();toast('Operación cancelada')}
+async function cancelar(k,id,motivo){const x=D[k].find(y=>y.id===id);if(!x||x.x)return;if(!await pinOK('PIN para cancelar la operación',1))return;
+ try{await FS.collection(k).doc(id).update({x:{r:motivo,d:today(),h:now(),por:S.u}});toast('Operación cancelada')}catch(er){toast('Firebase no permitió cancelar ('+(er.code||'error')+')')}}
 window.cancelOp=async(k,id)=>{const r=await ask('Cancelar operación',[{n:'r',l:'Motivo de la cancelación',t:'area'}],'Continuar',true);if(r&&r.r.trim())cancelar(k,id,r.r.trim())};
 window.cancelSel=()=>{const v=$('#cxo').value,mt=$('#cxm').value.trim();if(!v)return;if(!mt)return toast('Escribe el motivo');const[k,id]=v.split('|');cancelar(k,id,mt)};
 function deu(k){const s=k==='sale',L=A(k).filter(x=>bal(k,x)>0.005).sort((a,b)=>a.d.localeCompare(b.d)),T=L.reduce((a,x)=>a+bal(k,x),0);
@@ -227,7 +232,8 @@ window.edMat=async id=>{const x=D.mats.find(y=>y.id===id);if(!x)return;const r=a
 window.addCon=ev=>{ev.preventDefault();put('con',{id:uid(),t:$('#ct').value,n:$('#cnm').value.trim(),tel:$('#ctl').value.trim()});R();toast('Contacto guardado')};
 window.edCon=async id=>{const x=D.con.find(y=>y.id===id);if(!x)return;const r=await ask('Editar contacto',[{n:'n',l:'Nombre',v:x.n},{n:'t',l:'Tipo',t:'select',v:x.t,o:[['C','Cliente'],['P','Proveedor'],['A','Ambos']]},{n:'tel',l:'Teléfono',t:'tel',v:x.tel,req:false}],'Guardar');if(!r)return;put('con',{...x,n:r.n.trim()||x.n,t:r.t,tel:r.tel.trim()});R();toast('Guardado')};
 window.addExp=ev=>{ev.preventDefault();const a=n($('#em').value);if(a<=0)return toast('Escribe el monto');put('exp',{id:uid(),d:today(),h:now(),c:$('#ec').value.trim(),m:a,por:S.u});R();toast('Gasto registrado')};
-window.borra=async(c,id)=>{if(!await pinOK('PIN para eliminar'))return;if(c==='mats'&&D.buy.concat(D.sale).some(t=>t.items.some(i=>i.m===id)))return toast('Ese material tiene operaciones: no se puede eliminar');del(c,id);R();toast('Eliminado')};
+window.borra=async(c,id)=>{if(c==='mats'&&D.buy.concat(D.sale).some(t=>t.items.some(i=>i.m===id)))return toast('Ese material tiene operaciones: no se puede eliminar');if(!await pinOK('PIN para eliminar',1))return;
+ try{await FS.collection(c).doc(id).update({del:{d:today(),h:now(),por:S.u}});toast('Eliminado')}catch(er){toast('Firebase no permitió eliminar ('+(er.code||'error')+')')}};
 // reportes
 const rng=p=>[$('#'+p+'a').value,$('#'+p+'b').value],inR=(x,a,b)=>x.d>=a&&x.d<=b;
 window.rep=(k,p)=>{const[a,b]=rng(p),L=A(k).filter(x=>inR(x,a,b)).sort((x,y)=>(y.d+(y.h||'')).localeCompare(x.d+(x.h||''))),T=L.reduce((s,x)=>s+tot(x),0),KG=L.reduce((s,x)=>s+kg(x),0);
@@ -235,7 +241,9 @@ window.rep=(k,p)=>{const[a,b]=rng(p),L=A(k).filter(x=>inR(x,a,b)).sort((x,y)=>(y
 window.repG=()=>{const[a,b]=rng('rg'),L=D.exp.filter(x=>inR(x,a,b)),T=L.reduce((s,x)=>s+n(x.m),0);$('#rgr').innerHTML=`<div class=metrics style="grid-template-columns:1fr">${K('Total de gastos',m(T))}</div><div style="height:12px"></div>`+lst(L,x=>`<b>${e(x.c)}</b><p>${m(x.m)} · ${dmy(x.d)} ${h12(x.h)}</p>`)};
 window.repP=()=>{const who=$('#rpp').value,[a,b]=rng('rp'),Lb=A('buy').filter(x=>opN(x)===who&&inR(x,a,b)),Ls=A('sale').filter(x=>opN(x)===who&&inR(x,a,b));
  $('#rpr').innerHTML=`<div class=metrics>${K('Le compraste',m(Lb.reduce((s,x)=>s+tot(x),0)))}${K('Le vendiste',m(Ls.reduce((s,x)=>s+tot(x),0)))}${K('Te debe',m(Ls.reduce((s,x)=>s+bal('sale',x),0)))}${K('Le debes',m(Lb.reduce((s,x)=>s+bal('buy',x),0)))}</div><div style="height:12px"></div>`+lst([...Lb.map(x=>['buy',x]),...Ls.map(x=>['sale',x])].sort((p,q)=>(q[1].d+(q[1].h||'')).localeCompare(p[1].d+(p[1].h||''))).map(z=>z),([k,x])=>`<b>${k==='buy'?'Compra':'Venta'} N.º ${fo(x)}</b><p class=mu>${dmy(x.d)} ${h12(x.h)}</p><p>${m(tot(x))} · Pendiente ${m(bal(k,x))}</p>`)};
-window.setPin=async()=>{const c=cfg(),pn=$('#pn').value,pr=$('#pr').value;if(c.pin&&await hash($('#pa').value)!==c.pin)return toast('El PIN actual no es correcto');if(!/^\d{4,6}$/.test(pn))return toast('El PIN debe tener de 4 a 6 números');if(pn!==pr)return toast('Los PIN nuevos no coinciden');await put('cfg',{...c,pin:await hash(pn)});R();toast('PIN guardado')};
+window.setPin=async()=>{const c=cfg(),pn=$('#pn').value,pr=$('#pr').value;if(!/^\d{4,6}$/.test(pn))return toast('El PIN debe tener de 4 a 6 números');if(pn!==pr)return toast('Los PIN nuevos no coinciden');
+ if(c.pinSet&&!await verPin($('#pa').value))return;
+ try{await FS.collection('secret').doc('pin').set({h:await hash(pn)});await FS.collection('cfg').doc('main').set({...clean(c),pinSet:true});UNL=0;R();toast('PIN guardado en Firebase')}catch(er){toast('No se pudo guardar el PIN ('+(er.code||'error')+'). Revisa las reglas.')}};
 window.setTasa=()=>{const v=n($('#tasa').value);if(v<=0)return toast('Escribe la tasa');put('cfg',{...cfg(),rate:v});R();toast('Tasa actualizada')};
 window.recalc=()=>{start(AU.currentUser);toast('Datos recalculados')};
 // respaldo
@@ -244,10 +252,10 @@ async function bajar(b,name,share){if(share){const fl=new File([b],name,{type:b.
 window.exportar=()=>{const o={app:'control-materiales',v:2,fecha:today()};DATA.forEach(k=>o[k]=D[k]);bajar(new Blob([JSON.stringify(o)],{type:'application/json'}),'respaldo-el-cholo-'+today()+'.json');toast('Respaldo descargado')};
 window.impFile=el=>{const fl=el.files&&el.files[0];if(fl)fl.text().then(imp).catch(()=>toast('No se pudo leer el archivo'));el.value=''};
 window.imp=async txt=>{let r;try{r=JSON.parse(String(txt||'').trim())}catch(_){return toast('El respaldo no es válido')}if(!r||typeof r!=='object')return toast('El respaldo no es válido');
- if(!await pinOK('PIN para importar'))return;
+ if(!await pinOK('PIN para importar',1))return;
  let k=0;const has=(c,x)=>D[c].some(y=>y.id===x.id),ok=x=>x&&typeof x.id==='string'&&/^[A-Za-z0-9_-]{1,60}$/.test(x.id);
  ['mats','con','exp','pay'].forEach(c=>(Array.isArray(r[c])?r[c]:[]).forEach(x=>{if(ok(x)&&!has(c,x)){put(c,clean(x));k++}}));
- ['buy','sale'].forEach(c=>(Array.isArray(r[c])?r[c]:[]).forEach(x=>{if(ok(x)&&Array.isArray(x.items)&&!has(c,x)){const y=clean(x);if(!y.fo||D[c].some(z=>z.fo===y.fo))y.fo=nfo(c);put(c,y);k++}}));
+ ['buy','sale'].forEach(c=>(Array.isArray(r[c])?r[c]:[]).forEach(x=>{if(ok(x)&&Array.isArray(x.items)&&!x.x&&!has(c,x)){const y=clean(x);if(!y.fo||D[c].some(z=>z.fo===y.fo))y.fo=nfo(c);put(c,y);k++}}));
  R();toast(k?k+' registros importados':'No había registros nuevos')};
 
 // ---------- Comprobante ----------
@@ -276,7 +284,7 @@ function start(u){UNS.forEach(fn=>fn());UNS=[];D=blank();
  if(!u){S=null;ST='out';R();return}
  const em=(u.email||'').toLowerCase();S={u:em,r:em===OWN?'admin':'op'};ST='load';R();const got=new Set();
  const to=setTimeout(()=>{if(ST==='load'){ST='in';R();toast('Conexión lenta: mostrando lo guardado')}},12000);
- COLS.forEach(c=>UNS.push(FS.collection(c).onSnapshot(s=>{D[c]=s.docs.map(d=>d.data());got.add(c);
+ COLS.forEach(c=>UNS.push(FS.collection(c).onSnapshot(s=>{D[c]=s.docs.map(d=>d.data()).filter(x=>!x.del);got.add(c);
   if(ST==='load'&&got.size===COLS.length){clearTimeout(to);ST='in';R()}else if(ST==='in')soft()},
   x=>{got.add(c);toast(x&&x.code==='permission-denied'?'Sin permiso para leer datos. Revisa las reglas de Firestore.':'Error al leer datos');if(ST==='load'&&got.size===COLS.length){clearTimeout(to);ST='in';R()}})))}
 if(!window.firebase){$('#app').innerHTML=hdr()+'<main><div class=card>No se pudo cargar la app. Revisa tu internet y recarga.</div></main>'}
