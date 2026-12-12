@@ -102,7 +102,7 @@ const cfg=()=>D.cfg.find(x=>x.id==='main')||{id:'main',rate:1};
 const A=k=>D[k].filter(x=>!x.x);
 const tot=t=>t.items.reduce((s,i)=>s+i.k*i.p,0),kg=t=>t.items.reduce((s,i)=>s+i.k,0);
 const paid=(k,r)=>D.pay.filter(p=>p.k===k&&p.r===r).reduce((s,p)=>s+p.a,0);
-const bal=(k,x)=>x.x?0:Math.max(0,tot(x)-paid(k,x.id));
+const bal=(k,x)=>x.x?0:Math.max(0,tot(x)-(x.pg!=null?n(x.pg):paid(k,x.id)));
 const conN=i=>(D.con.find(c=>c.id===i)||{}).n||'';
 const opN=x=>x.nm||conN(x.c)||'Sin identificar';
 const matN=i=>(D.mats.find(c=>c.id===i)||{n:'—'}).n;
@@ -112,11 +112,18 @@ const rcod=()=>{let c;do{const r=crypto.getRandomValues(new Uint8Array(8));c=[..
 const codeFrom=id=>{let h=2166136261;let o='';for(let j=0;j<8;j++){for(const ch of id+j)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;o+=ABC[h%32]}return o};
 const fo=x=>(x.cod||codeFrom(x.id)).replace(/(.{4})(.{4})/,'$1-$2');
 const ord=(x,y)=>(y.d+(y.h||'')).localeCompare(x.d+(x.h||''));
-const stock=i=>A('buy').reduce((s,b)=>s+b.items.filter(x=>x.m===i).reduce((a,x)=>a+x.k,0),0)-A('sale').reduce((s,b)=>s+b.items.filter(x=>x.m===i).reduce((a,x)=>a+x.k,0),0);
+// Inventario guardado en cada material (campo st) para no leer todo el historial
+const stock=i=>n((D.mats.find(x=>x.id===i)||{}).st);
+// Solo se cargan los movimientos desde el 1.º del mes anterior (más las deudas abiertas)
+const FROM=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-01'};
 const nfo=k=>D[k].reduce((s,x)=>Math.max(s,x.fo||0),0)+1;
 async function hash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cholo:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function put(c,x){const L=D[c],j=L.findIndex(y=>y.id===x.id);if(j<0)L.push(x);else L[j]=x;PWN++;st();
  return FS.collection(c).doc(x.id).set(clean(x)).catch(er=>toast('No se pudo guardar ('+(er.code||'error')+')')).finally(()=>{PWN--;st()})}
+const INC=v=>firebase.firestore.FieldValue.increment(v);
+function upd(c,id,data){PWN++;st();return FS.collection(c).doc(id).update(data).catch(er=>toast('No se pudo guardar ('+(er.code||'error')+')')).finally(()=>{PWN--;st()})}
+function stk(items,sg){const g={};items.forEach(i=>g[i.m]=(g[i.m]||0)+i.k);for(const id in g){const v=+(sg*g[id]).toFixed(4),x=D.mats.find(y=>y.id===id);if(x)x.st=n(x.st)+v;upd('mats',id,{st:INC(v)})}}
+async function rango(c,a,b){try{const q=await FS.collection(c).where('d','>=',a).where('d','<=',b).get();return q.docs.map(d=>d.data()).filter(x=>!x.del)}catch(er){toast('No se pudo consultar ('+(er.code||'error')+')');return []}}
 function del(c,id){D[c]=D[c].filter(y=>y.id!==id);FS.collection(c).doc(id).delete().catch(er=>toast('No se pudo borrar ('+(er.code||'error')+')'))}
 function soft(){const a=document.activeElement,busy=$('#md')||(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.closest('#app'))||[...document.querySelectorAll('#app form input,#app form textarea')].some(i=>i.value&&i.value!==i.defaultValue&&i.type!=='date')||document.querySelector('#app details[open]');if(busy){PEND=true;return}R()}
 // Evita que al tocar un botón el campo pierda el foco y el botón se mueva (toque perdido)
@@ -179,28 +186,31 @@ const inp=(name,label,type='text',extra='')=>`<label>${label}<input name="${name
 const lst=(arr,fn)=>arr.length?arr.map(x=>`<article>${fn(x)}</article>`).join(''):'<article>Sin registros.</article>';
 const K=(a,b,c='')=>`<article><small>${a}</small><strong class="${c}">${b}</strong></article>`;
 const V={
-dash(){const cb=A('buy').reduce((s,x)=>s+tot(x),0),vs=A('sale').reduce((s,x)=>s+tot(x),0),gs=D.exp.reduce((s,x)=>s+n(x.m),0),inv=D.mats.reduce((s,x)=>s+stock(x.id),0);
- const t0=today(),hv=A('sale').filter(x=>x.d===t0).reduce((s,x)=>s+tot(x),0),hc=A('buy').filter(x=>x.d===t0).reduce((s,x)=>s+tot(x),0);
+dash(){const t0=today(),mo=t0.slice(0,7),sum=(k,f2)=>A(k).filter(f2).reduce((s,x)=>s+tot(x),0),inv=D.mats.reduce((s,x)=>s+stock(x.id),0);
+ const hc=sum('buy',x=>x.d===t0),hv=sum('sale',x=>x.d===t0),cb=sum('buy',x=>x.d.startsWith(mo)),vs=sum('sale',x=>x.d.startsWith(mo)),gs=D.exp.filter(x=>x.d.startsWith(mo)).reduce((s,x)=>s+n(x.m),0),ut=vs-cb-gs;
  const vacio=!DATA.some(k=>D[k].length)&&S.r==='admin'?`<div class=card><b>¿Vienes de la versión anterior?</b><p class=help>Entra a Ajustes &gt; Respaldo e importa el archivo que descargaste.</p></div>`:'';
- return `<h2>Resumen</h2>${vacio}<h3>Hoy</h3><div class=metrics>${K('Compras de hoy',m(hc))}${K('Ventas de hoy',m(hv))}</div><h3 style="margin-top:18px">Total</h3><div class=metrics>${K('Compras',m(cb))}${K('Ventas',m(vs))}${K('Gastos',m(gs))}${K('Inventario (kg)',f(inv))}${K('Por cobrar',m(A('sale').reduce((s,x)=>s+bal('sale',x),0)))}${K('Por pagar',m(A('buy').reduce((s,x)=>s+bal('buy',x),0)))}</div>`},
+ return `<h2>Resumen</h2>${vacio}<h3>Hoy</h3><div class=metrics>${K('Compras de hoy',m(hc))}${K('Ventas de hoy',m(hv))}</div><h3 style="margin-top:18px">Este mes</h3><div class=metrics>${K('Compras',m(cb))}${K('Ventas',m(vs))}${K('Gastos',m(gs))}${K('Utilidad',m(ut),ut<0?'neg':'')}</div><h3 style="margin-top:18px">Ahora</h3><div class=metrics>${K('Inventario (kg)',f(inv))}${K('Por cobrar',m(A('sale').reduce((s,x)=>s+bal('sale',x),0)))}${K('Por pagar',m(A('buy').reduce((s,x)=>s+bal('buy',x),0)))}</div>`},
 buy(){return op('buy')},sale(){return op('sale')},
 mat(){return `<h2>Materiales</h2><form class=card onsubmit="addMat(event)">${inp('mn','Nombre','text','required')}${inp('mc','Precio de compra USD/kg','number','required')}${inp('mv','Precio de venta USD/kg','number','required')}<button class=b>Agregar</button></form>${lst(D.mats,x=>`<div class=row><div><b>${e(x.n.toUpperCase())}</b><p>${m(x.pc)}/kg compra · ${m(x.pv)}/kg venta</p><p>${f(stock(x.id))} kg en inventario</p></div><div class=acts><button class=mini onclick="edMat('${x.id}')">✏️ Editar</button>${S.r==='admin'?`<button class="mini red" onclick="borra('mats','${x.id}')">Eliminar</button>`:''}</div></div>`)}`},
 con(){return `<h2>Clientes y proveedores</h2><form class=card onsubmit="addCon(event)">${inp('cnm','Nombre','text','required')}${sel('ct','Tipo',[['C','Cliente'],['P','Proveedor'],['A','Ambos']])}${inp('ctl','Teléfono','tel')}<button class=b>Guardar</button></form>${lst([...D.con].sort((a,b)=>a.n.localeCompare(b.n)),x=>`<div class=row><div><b>${e(x.n)}</b><p>${({C:'Cliente',P:'Proveedor',A:'Ambos'})[x.t]||''}${x.tel?' · '+e(x.tel):''}</p></div><div class=acts><button class=mini onclick="edCon('${x.id}')">✏️ Editar</button>${S.r==='admin'?`<button class="mini red" onclick="borra('con','${x.id}')">Eliminar</button>`:''}</div></div>`)}`},
 exp(){return `<h2>Gastos</h2><form class=card onsubmit="addExp(event)">${inp('ec','Concepto','text','required')}${inp('em','Monto USD','number','required')}<button class=b>Registrar</button></form>${lst([...D.exp].sort((a,b)=>(b.d+(b.h||'')).localeCompare(a.d+(a.h||''))).slice(0,80),x=>`<div class=row><div><b>${e(x.c)}</b><p>${m(x.m)} · ${dmy(x.d)} ${h12(x.h)}</p></div>${S.r==='admin'?`<button class="mini red" onclick="borra('exp','${x.id}')">Eliminar</button>`:''}</div>`)}`},
-caja(){const d=window.CD||today(),P=D.pay.filter(p=>p.d===d&&!(D[p.k].find(x=>x.id===p.r)||{}).x),G=D.exp.filter(x=>x.d===d),ci=P.filter(p=>p.k==='sale').reduce((s,p)=>s+p.a,0),co=P.filter(p=>p.k==='buy').reduce((s,p)=>s+p.a,0),gs=G.reduce((s,x)=>s+n(x.m),0),b=ci-co-gs;
+caja(){const d=window.CD||today();let PP=D.pay,GG=D.exp;if(d<FROM()){const c=(window.CJ||(window.CJ={}))[d];if(!c){Promise.all([rango('pay',d,d),rango('exp',d,d)]).then(([p,g])=>{CJ[d]={p,g};if(tab==='caja')R()});return `<h2>Caja</h2><div class=card><label>Día<input type=date value="${d}" onchange="CD=this.value;R()"></label></div><article>Buscando movimientos de ese día…</article>`}PP=c.p;GG=c.g}const P=PP.filter(p=>p.d===d&&!(D[p.k].find(x=>x.id===p.r)||{}).x),G=GG.filter(x=>x.d===d),ci=P.filter(p=>p.k==='sale').reduce((s,p)=>s+p.a,0),co=P.filter(p=>p.k==='buy').reduce((s,p)=>s+p.a,0),gs=G.reduce((s,x)=>s+n(x.m),0),b=ci-co-gs;
  const ref=p=>{const t=D[p.k].find(x=>x.id===p.r);return t?opN(t)+' · Cód. '+fo(t):'—'};
  const mv=[...P.map(p=>({h:p.h||'',html:`<b>${p.k==='sale'?'Cobro':'Pago'} · ${e(ref(p))}</b><p class="${p.k==='sale'?'':'neg'}">${p.k==='sale'?'+':'−'}${m(p.a)}${p.mt?' · '+e(p.mt):''} ${h12(p.h)}</p>`})),...G.map(x=>({h:x.h||'',html:`<b>Gasto · ${e(x.c)}</b><p class=neg>−${m(x.m)} ${h12(x.h)}</p>`}))].sort((a,c)=>c.h.localeCompare(a.h));
  return `<h2>Caja</h2><div class=card><label>Día<input type=date value="${d}" onchange="CD=this.value;R()"></label></div><div class=metrics>${K('Entró (cobros)',m(ci))}${K('Salió (pagos)',m(co))}${K('Gastos',m(gs))}${K('Balance del día',m(b),b<0?'neg':'')}</div><h3 style="margin-top:18px">Movimientos</h3>${mv.length?mv.map(x=>`<article>${x.html}</article>`).join(''):'<article>Sin movimientos este día.</article>'}`},
 met(){const M=window.MM||today().slice(0,7),Y=+M.slice(0,4),Mo=+M.slice(5),ms=[...Array(6)].map((_,j)=>{const d=new Date(Y,Mo-6+j,1);return d.getFullYear()+'-'+p2(d.getMonth()+1)}),pv=ms[4];
- const inM=(L,q)=>L.filter(x=>x.d.startsWith(q)),sv=(k,q)=>inM(A(k),q).reduce((s,x)=>s+tot(x),0),gv=q=>inM(D.exp,q).reduce((s,x)=>s+n(x.m),0),ut=q=>sv('sale',q)-sv('buy',q)-gv(q),kgm=q=>[...inM(A('buy'),q),...inM(A('sale'),q)].reduce((s,x)=>s+kg(x),0);
+ const MC=window.MCH||(window.MCH={}),key=M,top=`<h2>Métricas</h2><div class=card><label>Mes<input type=month value="${M}" onchange="MM=this.value||'';R()"></label></div>`;
+ if(!MC[key]||Date.now()-MC[key].t>10*60e3){if(!MC[key]||!MC[key].ld){MC[key]={ld:1,t:0};const a=ms[0]+'-01',b=M+'-31';Promise.all(['buy','sale','exp'].map(c=>rango(c,a,b))).then(([b1,s1,e1])=>{MC[key]={t:Date.now(),buy:b1.filter(x=>!x.x),sale:s1.filter(x=>!x.x),exp:e1};if(tab==='met')R()})}if(!MC[key].buy)return top+'<article>Cargando métricas de 6 meses…</article>'}
+ const SRC=MC[key],AA=k=>SRC[k];
+ const inM=(L,q)=>L.filter(x=>x.d.startsWith(q)),sv=(k,q)=>inM(AA(k),q).reduce((s,x)=>s+tot(x),0),gv=q=>inM(SRC.exp,q).reduce((s,x)=>s+n(x.m),0),ut=q=>sv('sale',q)-sv('buy',q)-gv(q),kgm=q=>[...inM(AA('buy'),q),...inM(AA('sale'),q)].reduce((s,x)=>s+kg(x),0);
  const ms2=q=>new Date(+q.slice(0,4),+q.slice(5)-1,1).toLocaleDateString('es',{month:'short'});
  const ch=(a,b)=>b?`<small>${a>=b?'+':''}${Math.round((a-b)/Math.abs(b)*100)} % vs mes anterior</small>`:'<small>Sin datos del mes anterior</small>';
  const K2=(a,b,c,cl='')=>`<article><small>${a}</small><strong class="${cl}">${b}</strong>${c}</article>`;
  const hb=(rows,col,top)=>{rows=rows.filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,top||99);const mx=Math.max(1,...rows.map(r=>r[1]));return rows.length?rows.map(r=>`<div class=hb><span>${e(r[0])}</span><div class=hbt><i style="width:${r[1]/mx*100}%;background:${col}"></i></div><span>${r[2]}</span></div>`).join(''):'<p class=help>Sin datos en este mes.</p>'};
- const mk=(k,u)=>D.mats.map(x=>{const v=inM(A(k),M).reduce((s,y)=>s+y.items.filter(i=>i.m===x.id).reduce((a,i)=>a+(u?i.k*i.p:i.k),0),0);return [x.n,v,u?m(v):f(v)+' kg']});
- const cc={};inM(A('sale'),M).forEach(x=>{const k=opN(x);cc[k]=(cc[k]||0)+tot(x)});
+ const mk=(k,u)=>D.mats.map(x=>{const v=inM(AA(k),M).reduce((s,y)=>s+y.items.filter(i=>i.m===x.id).reduce((a,i)=>a+(u?i.k*i.p:i.k),0),0);return [x.n,v,u?m(v):f(v)+' kg']});
+ const cc={};inM(AA('sale'),M).forEach(x=>{const k=opN(x);cc[k]=(cc[k]||0)+tot(x)});
  const mx=Math.max(1,...ms.map(q=>Math.max(sv('sale',q),sv('buy',q)))),mu=Math.max(1,...ms.map(q=>Math.abs(ut(q))));
- return `<h2>Métricas</h2><div class=card><label>Mes<input type=month value="${M}" onchange="MM=this.value||'';R()"></label></div><div class=metrics>${K2('Ventas del mes',m(sv('sale',M)),ch(sv('sale',M),sv('sale',pv)))}${K2('Compras del mes',m(sv('buy',M)),ch(sv('buy',M),sv('buy',pv)))}${K2('Utilidad del mes',m(ut(M)),ch(ut(M),ut(pv)),ut(M)<0?'neg':'')}${K2('Kg movidos',f(kgm(M)),ch(kgm(M),kgm(pv)))}</div>
+ return `${top}<div class=metrics>${K2('Ventas del mes',m(sv('sale',M)),ch(sv('sale',M),sv('sale',pv)))}${K2('Compras del mes',m(sv('buy',M)),ch(sv('buy',M),sv('buy',pv)))}${K2('Utilidad del mes',m(ut(M)),ch(ut(M),ut(pv)),ut(M)<0?'neg':'')}${K2('Kg movidos',f(kgm(M)),ch(kgm(M),kgm(pv)))}</div>
 <div class=card style="margin-top:14px"><h3>Ventas y compras, 6 meses</h3><div class=lg2><span><i style="background:var(--ac)"></i>Ventas</span><span><i style="background:#5b7fb8"></i>Compras</span></div><div class=cols>${ms.map(q=>`<div class=cl><div class=cb><i style="height:${sv('sale',q)/mx*100}%;background:var(--ac)"></i><i style="height:${sv('buy',q)/mx*100}%;background:#5b7fb8"></i></div><small>${ms2(q)}</small></div>`).join('')}</div></div>
 <div class=card><h3>Utilidad por mes</h3><div class=cols>${ms.map(q=>{const u=ut(q);return `<div class=cl><div class=cb><i style="height:${Math.abs(u)/mu*100}%;background:${u<0?'var(--rd)':'var(--ac)'}"></i></div><small>${ms2(q)}</small><small class="${u<0?'neg':''}">${m(Math.round(u))}</small></div>`}).join('')}</div></div>
 <div class=card><h3>Kg vendidos por material</h3>${hb(mk('sale'),'var(--ac)')}</div><div class=card><h3>Kg comprados por material</h3>${hb(mk('buy'),'#5b7fb8')}</div><div class=card><h3>Ventas por material ($)</h3>${hb(mk('sale',1),'var(--ac)')}</div><div class=card><h3>Mejores clientes del mes</h3>${hb(Object.entries(cc).map(([k,v])=>[k,v,m(v)]),'var(--ac)',5)}</div>`},
@@ -246,18 +256,18 @@ window.saveOp=async(ev,k)=>{ev.preventDefault();const g=id=>$('#'+id).value,cur=
  if(k==='sale'){const need={};L.forEach(l=>need[l.m]=(need[l.m]||0)+l.b-l.t);for(const id in need)if(need[id]>stock(id)+1e-9)return toast('Inventario insuficiente de '+matN(id)+' ('+f(stock(id))+' kg)')}
  const items=L.map(l=>({m:l.m,b:l.b,t:l.t,k:+(l.b-l.t).toFixed(4),p:l.p/rt,pr:l.p})),total=items.reduce((s,i)=>s+i.k*i.p,0),pr=L.length===1?L[0].p:0;
  const mo=g('omo'),pa=mo==='full'?total:mo==='credit'?0:n(g('oa'))/rt;if(pa>total+1e-6)return toast('El abono es mayor que el total');
- const r={id:uid(),cod:rcod(),d:today(),h:now(),c:g('oc'),nm:g('onm').trim()||conN(g('oc')),items,cur,pr,rt,por:S.u};
- put(k,r);if(pa>0)put('pay',{id:uid(),k,r:r.id,a:+pa.toFixed(6),d:r.d,h:r.h,mt:g('omt')});R();toast('Registrado');fac(k,r.id)};
+ const r={id:uid(),cod:rcod(),d:today(),h:now(),c:g('oc'),nm:g('onm').trim()||conN(g('oc')),items,cur,pr,rt,por:S.u,pg:+pa.toFixed(6),ab:total-pa>0.005};
+ put(k,r);stk(items,k==='buy'?1:-1);if(pa>0)put('pay',{id:uid(),k,r:r.id,a:+pa.toFixed(6),d:r.d,h:r.h,mt:g('omt')});R();toast('Registrado');fac(k,r.id)};
 async function cancelar(k,id,motivo){const x=D[k].find(y=>y.id===id);if(!x||x.x)return;if(!await pinOK('PIN para cancelar la operación',1))return;
- const cx={r:motivo,d:today(),h:now(),por:S.u};try{await FS.collection(k).doc(id).update({x:cx});const j=D[k].findIndex(y=>y.id===id);if(j>=0)D[k][j]={...D[k][j],x:cx};R();toast('Operación cancelada')}catch(er){toast('Firebase no permitió cancelar ('+(er.code||'error')+')')}}
+ const cx={r:motivo,d:today(),h:now(),por:S.u};try{await FS.collection(k).doc(id).update({x:cx,ab:false});stk(x.items,k==='buy'?-1:1);const j=D[k].findIndex(y=>y.id===id);if(j>=0)D[k][j]={...D[k][j],x:cx,ab:false};R();toast('Operación cancelada')}catch(er){toast('Firebase no permitió cancelar ('+(er.code||'error')+')')}}
 
 window.cancelOp=async(k,id)=>{const r=await ask('Cancelar operación',[{n:'r',l:'Motivo de la cancelación',t:'area'}],'Continuar',true);if(r&&r.r.trim())cancelar(k,id,r.r.trim())};
 window.cancelSel=()=>{const v=$('#cxo').value,mt=$('#cxm').value.trim();if(!v)return;if(!mt)return toast('Escribe el motivo');const[k,id]=v.split('|');cancelar(k,id,mt)};
 function deu(k){const s=k==='sale',L=A(k).filter(x=>bal(k,x)>0.005).sort((a,b)=>a.d.localeCompare(b.d)),T=L.reduce((a,x)=>a+bal(k,x),0);
  return `<h2>${s?'Por cobrar':'Por pagar'}</h2><div class=metrics style="grid-template-columns:1fr">${K(s?'Total que te deben':'Total que debes',m(T))}</div><div style="height:14px"></div>${lst(L,x=>`<b>${s?'Por cobrar':'Por pagar'} · ${e(opN(x))}</b><p>Cód. ${fo(x)} · ${dmy(x.d)}</p><p class=neg style="font-weight:800">${m(bal(k,x))}</p>`)}${L.length?`<form class=card onsubmit="abono(event,'${k}')">${sel('ao','Operación',L.map(x=>[x.id,'Cód. '+fo(x)+' · '+opN(x)+' · '+m(bal(k,x))]))}${sel('amt','Forma de pago',[['Efectivo','Efectivo'],['Transferencia','Transferencia'],['Pago móvil','Pago móvil'],['Zelle','Zelle'],['Otro','Otro']])}${inp('aa','Abono USD','number','required')}<button class=b>Registrar abono</button></form>`:''}`}
-window.abono=(ev,k)=>{ev.preventDefault();const id=$('#ao').value,a=n($('#aa').value),x=D[k].find(y=>y.id===id);if(!x)return;const s=bal(k,x);if(a<=0||a>s+0.005)return toast('Abono inválido (saldo '+m(s)+')');put('pay',{id:uid(),k,r:id,a,d:today(),h:now(),mt:$('#amt').value});R();toast('Abono registrado')};
-window.addMat=ev=>{ev.preventDefault();put('mats',{id:uid(),n:$('#mn').value.trim(),pc:n($('#mc').value),pv:n($('#mv').value)});R();toast('Material agregado')};
-window.edMat=async id=>{const x=D.mats.find(y=>y.id===id);if(!x)return;const r=await ask('Editar material',[{n:'n',l:'Nombre',v:x.n},{n:'pc',l:'Precio de compra USD/kg',t:'number',v:x.pc},{n:'pv',l:'Precio de venta USD/kg',t:'number',v:x.pv}],'Guardar');if(!r)return;put('mats',{...x,n:r.n.trim()||x.n,pc:n(r.pc),pv:n(r.pv)});R();toast('Guardado')};
+window.abono=(ev,k)=>{ev.preventDefault();const id=$('#ao').value,a=n($('#aa').value),x=D[k].find(y=>y.id===id);if(!x)return;const s=bal(k,x);if(a<=0||a>s+0.005)return toast('Abono inválido (saldo '+m(s)+')');put('pay',{id:uid(),k,r:id,a,d:today(),h:now(),mt:$('#amt').value});const pg=+(tot(x)-s+a).toFixed(6);x.pg=pg;x.ab=tot(x)-pg>0.005;upd(k,id,{pg:INC(a),ab:x.ab});R();toast('Abono registrado')};
+window.addMat=ev=>{ev.preventDefault();put('mats',{id:uid(),n:$('#mn').value.trim(),pc:n($('#mc').value),pv:n($('#mv').value),st:0});R();toast('Material agregado')};
+window.edMat=async id=>{const x=D.mats.find(y=>y.id===id);if(!x)return;const r=await ask('Editar material',[{n:'n',l:'Nombre',v:x.n},{n:'pc',l:'Precio de compra USD/kg',t:'number',v:x.pc},{n:'pv',l:'Precio de venta USD/kg',t:'number',v:x.pv}],'Guardar');if(!r)return;Object.assign(x,{n:r.n.trim()||x.n,pc:n(r.pc),pv:n(r.pv)});upd('mats',id,{n:x.n,pc:x.pc,pv:x.pv});R();toast('Guardado')};
 window.addCon=ev=>{ev.preventDefault();put('con',{id:uid(),t:$('#ct').value,n:$('#cnm').value.trim(),tel:$('#ctl').value.trim()});R();toast('Contacto guardado')};
 window.edCon=async id=>{const x=D.con.find(y=>y.id===id);if(!x)return;const r=await ask('Editar contacto',[{n:'n',l:'Nombre',v:x.n},{n:'t',l:'Tipo',t:'select',v:x.t,o:[['C','Cliente'],['P','Proveedor'],['A','Ambos']]},{n:'tel',l:'Teléfono',t:'tel',v:x.tel,req:false}],'Guardar');if(!r)return;put('con',{...x,n:r.n.trim()||x.n,t:r.t,tel:r.tel.trim()});R();toast('Guardado')};
 window.addExp=ev=>{ev.preventDefault();const a=n($('#em').value);if(a<=0)return toast('Escribe el monto');put('exp',{id:uid(),d:today(),h:now(),c:$('#ec').value.trim(),m:a,por:S.u});R();toast('Gasto registrado')};
@@ -265,27 +275,36 @@ window.borra=async(c,id)=>{if(c==='mats'&&D.buy.concat(D.sale).some(t=>t.items.s
  try{await FS.collection(c).doc(id).update({del:{d:today(),h:now(),por:S.u}});D[c]=D[c].filter(y=>y.id!==id);R();toast('Eliminado')}catch(er){toast('Firebase no permitió eliminar ('+(er.code||'error')+')')}};
 // reportes
 const rng=p=>[$('#'+p+'a').value,$('#'+p+'b').value],inR=(x,a,b)=>x.d>=a&&x.d<=b;
-window.rep=(k,p)=>{const[a,b]=rng(p),L=A(k).filter(x=>inR(x,a,b)).sort((x,y)=>(y.d+(y.h||'')).localeCompare(x.d+(x.h||''))),T=L.reduce((s,x)=>s+tot(x),0),KG=L.reduce((s,x)=>s+kg(x),0);
+window.rep=async(k,p)=>{const[a,b]=rng(p);$('#'+p+'r').innerHTML='<article>Buscando…</article>';const L=(await rango(k,a,b)).filter(x=>!x.x).sort((x,y)=>(y.d+(y.h||'')).localeCompare(x.d+(x.h||''))),T=L.reduce((s,x)=>s+tot(x),0),KG=L.reduce((s,x)=>s+kg(x),0);
  $('#'+p+'r').innerHTML=`<div class=metrics>${K('Total',m(T))}${K('Kg',f(KG))}</div><div style="height:12px"></div>`+lst(L,x=>`<b>Cód. ${fo(x)} · ${e(opN(x))}</b><p class=mu>${dmy(x.d)} ${h12(x.h)}</p><p>${x.items.map(i=>e(matN(i.m))+' '+f(i.k)+' kg').join(', ')} · ${m(tot(x))}</p>`)};
-window.repG=()=>{const[a,b]=rng('rg'),L=D.exp.filter(x=>inR(x,a,b)),T=L.reduce((s,x)=>s+n(x.m),0);$('#rgr').innerHTML=`<div class=metrics style="grid-template-columns:1fr">${K('Total de gastos',m(T))}</div><div style="height:12px"></div>`+lst(L,x=>`<b>${e(x.c)}</b><p>${m(x.m)} · ${dmy(x.d)} ${h12(x.h)}</p>`)};
-window.repP=()=>{const who=$('#rpp').value,[a,b]=rng('rp'),Lb=A('buy').filter(x=>opN(x)===who&&inR(x,a,b)),Ls=A('sale').filter(x=>opN(x)===who&&inR(x,a,b));
+window.repG=async()=>{const[a,b]=rng('rg');$('#rgr').innerHTML='<article>Buscando…</article>';const L=await rango('exp',a,b),T=L.reduce((s,x)=>s+n(x.m),0);$('#rgr').innerHTML=`<div class=metrics style="grid-template-columns:1fr">${K('Total de gastos',m(T))}</div><div style="height:12px"></div>`+lst(L,x=>`<b>${e(x.c)}</b><p>${m(x.m)} · ${dmy(x.d)} ${h12(x.h)}</p>`)};
+window.repP=async()=>{const who=$('#rpp').value,[a,b]=rng('rp');$('#rpr').innerHTML='<article>Buscando…</article>';const[B0,S0]=await Promise.all([rango('buy',a,b),rango('sale',a,b)]),Lb=B0.filter(x=>!x.x&&opN(x)===who),Ls=S0.filter(x=>!x.x&&opN(x)===who);
  $('#rpr').innerHTML=`<div class=metrics>${K('Le compraste',m(Lb.reduce((s,x)=>s+tot(x),0)))}${K('Le vendiste',m(Ls.reduce((s,x)=>s+tot(x),0)))}${K('Te debe',m(Ls.reduce((s,x)=>s+bal('sale',x),0)))}${K('Le debes',m(Lb.reduce((s,x)=>s+bal('buy',x),0)))}</div><div style="height:12px"></div>`+lst([...Lb.map(x=>['buy',x]),...Ls.map(x=>['sale',x])].sort((p,q)=>(q[1].d+(q[1].h||'')).localeCompare(p[1].d+(p[1].h||''))).map(z=>z),([k,x])=>`<b>${k==='buy'?'Compra':'Venta'} Cód. ${fo(x)}</b><p class=mu>${dmy(x.d)} ${h12(x.h)}</p><p>${m(tot(x))} · Pendiente ${m(bal(k,x))}</p>`)};
 window.setPin=async()=>{const c=cfg(),pn=$('#pn').value,pr=$('#pr').value;if(!/^\d{4,6}$/.test(pn))return toast('El PIN debe tener de 4 a 6 números');if(pn!==pr)return toast('Los PIN nuevos no coinciden');
  if(c.pinSet&&!await verPin($('#pa').value))return;
  try{await FS.collection('secret').doc('pin').set({h:await hash(pn)});await FS.collection('cfg').doc('main').set({...clean(c),pinSet:true});UNL=0;R();toast('PIN guardado en Firebase')}catch(er){toast('No se pudo guardar el PIN ('+(er.code||'error')+'). Revisa las reglas.')}};
 window.setTasa=()=>{const v=n($('#tasa').value);if(v<=0)return toast('Escribe la tasa');put('cfg',{...cfg(),rate:v});R();toast('Tasa actualizada')};
-window.recalc=()=>{start(AU.currentUser);toast('Datos recalculados')};
+// Recalcula inventario (st) y lo pagado (pg/ab) leyendo TODO una sola vez. Solo el dueño.
+let RC=false;window.recalc=async()=>{if(S.r!=='admin'||RC)return;if(!navigator.onLine)return toast('Necesitas internet para recalcular');RC=true;toast('Recalculando inventario y deudas… no cierres la app');
+ try{const[B,Sa,P,M]=await Promise.all(['buy','sale','pay','mats'].map(c=>FS.collection(c).get({source:'server'}).then(q=>q.docs.map(d=>d.data()))));
+ const pd={};P.forEach(p=>{pd[p.r]=(pd[p.r]||0)+n(p.a)});const sk={};const add=(L,sg)=>L.filter(x=>!x.x).forEach(x=>x.items.forEach(i=>sk[i.m]=(sk[i.m]||0)+sg*i.k));add(B,1);add(Sa,-1);
+ let bt=FS.batch(),cnt=0;const fl=async()=>{if(cnt){await bt.commit();bt=FS.batch();cnt=0}};
+ for(const mm of M.filter(z=>!z.del)){const v=+(sk[mm.id]||0).toFixed(4);if(mm.st!==v){bt.update(FS.collection('mats').doc(mm.id),{st:v});if(++cnt>=400)await fl()}}
+ for(const[k,L]of[['buy',B],['sale',Sa]])for(const x of L.filter(z=>!z.x)){const pg=+(pd[x.id]||0).toFixed(6),ab=tot(x)-pg>0.005;if(x.pg!==pg||x.ab!==ab){bt.update(FS.collection(k).doc(x.id),{pg,ab});if(++cnt>=400)await fl()}}
+ await fl();await FS.collection('cfg').doc('main').set({...clean(cfg()),mig:2});toast('Inventario y deudas recalculados ✓')}catch(er){toast('No se pudo recalcular ('+(er.code||'error')+')')}finally{RC=false}};
 // respaldo
 async function bajar(b,name,share){if(share){const fl=new File([b],name,{type:b.type});if(navigator.canShare&&navigator.canShare({files:[fl]})){try{await navigator.share({files:[fl]});return}catch(x){if(x&&x.name==='AbortError')return}}}
  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
-window.exportar=()=>{const o={app:'control-materiales',v:2,fecha:today()};DATA.forEach(k=>o[k]=D[k]);bajar(new Blob([JSON.stringify(o)],{type:'application/json'}),'respaldo-el-cholo-'+today()+'.json');toast('Respaldo descargado')};
+window.exportar=async()=>{if(!navigator.onLine)return toast('Necesitas internet para descargar el respaldo completo');toast('Preparando respaldo…');const o={app:'control-materiales',v:2,fecha:today()};
+ try{const r=await Promise.all(DATA.map(c=>FS.collection(c).get({source:'server'})));DATA.forEach((c,i)=>o[c]=r[i].docs.map(d=>d.data()))}catch(er){return toast('No se pudo leer todo ('+(er.code||'error')+')')}bajar(new Blob([JSON.stringify(o)],{type:'application/json'}),'respaldo-el-cholo-'+today()+'.json');toast('Respaldo descargado')};
 window.impFile=el=>{const fl=el.files&&el.files[0];if(fl)fl.text().then(imp).catch(()=>toast('No se pudo leer el archivo'));el.value=''};
 window.imp=async txt=>{let r;try{r=JSON.parse(String(txt||'').trim())}catch(_){return toast('El respaldo no es válido')}if(!r||typeof r!=='object')return toast('El respaldo no es válido');
  if(!await pinOK('PIN para importar',1))return;
- let k=0;const has=(c,x)=>D[c].some(y=>y.id===x.id),ok=x=>x&&typeof x.id==='string'&&/^[A-Za-z0-9_-]{1,60}$/.test(x.id);
+ if(!navigator.onLine)return toast('Necesitas internet para importar');const EX={};for(const c of DATA){try{EX[c]=new Set((await FS.collection(c).get({source:'server'})).docs.map(d=>d.id))}catch(_){return toast('No se pudo leer Firebase')}}
+ let k=0;const has=(c,x)=>EX[c].has(x.id),ok=x=>x&&typeof x.id==='string'&&/^[A-Za-z0-9_-]{1,60}$/.test(x.id);
  ['mats','con','exp','pay'].forEach(c=>(Array.isArray(r[c])?r[c]:[]).forEach(x=>{if(ok(x)&&!has(c,x)){put(c,clean(x));k++}}));
  ['buy','sale'].forEach(c=>(Array.isArray(r[c])?r[c]:[]).forEach(x=>{if(ok(x)&&Array.isArray(x.items)&&!x.x&&!has(c,x)){const y=clean(x);if(!y.cod)y.cod=codeFrom(y.id);put(c,y);k++}}));
- R();toast(k?k+' registros importados':'No había registros nuevos')};
+ R();toast(k?k+' registros importados':'No había registros nuevos');if(k)setTimeout(()=>recalc(),1500)};
 
 // ---------- Comprobante ----------
 window.fac=(k,i)=>{const t=D[k].find(x=>x.id===i);if(!t)return;const c=D.con.find(x=>x.id===t.c)||{tel:''},T=tot(t),P=paid(k,i),b=k==='buy',ves=t.cur==='VES',rt=t.rt||1,amt=v=>ves?bs(v*rt):m(v);
@@ -311,13 +330,17 @@ window.facImg=async(k,i)=>{const t=D[k].find(x=>x.id===i);if(!t)return;const T=t
 // ---------- Inicio ----------
 function start(u){UNS.forEach(fn=>fn());UNS=[];D=blank();
  if(!u){S=null;ST='out';R();return}
- const em=(u.email||'').toLowerCase();S={u:em,r:em===OWN?'admin':'op'};ST='load';R();const got=new Set();
+ const em=(u.email||'').toLowerCase();S={u:em,r:em===OWN?'admin':'op'};ST='load';R();const got=new Set(),RAW={};
  const to=setTimeout(()=>{if(ST==='load'){ST='in';R();toast('Conexión lenta: mostrando lo guardado')}},12000);
- COLS.forEach(c=>UNS.push(FS.collection(c).onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata.hasPendingWrites)HPW.add(c);else HPW.delete(c);
+ const f0=FROM(),C=c=>FS.collection(c);
+ const QS=[['mats',C('mats')],['con',C('con')],['cfg',C('cfg')],['buy:r',C('buy').where('d','>=',f0)],['buy:o',C('buy').where('ab','==',true)],['sale:r',C('sale').where('d','>=',f0)],['sale:o',C('sale').where('ab','==',true)],['exp',C('exp').where('d','>=',f0)],['pay',C('pay').where('d','>=',f0)]];
+ const merge=()=>{['mats','con','cfg','exp','pay'].forEach(k=>D[k]=RAW[k]||[]);['buy','sale'].forEach(k=>{const mp=new Map();[...(RAW[k+':r']||[]),...(RAW[k+':o']||[])].forEach(x=>mp.set(x.id,x));D[k]=[...mp.values()]})};
+ const ready=()=>{clearTimeout(to);ST='in';R();if(S.r==='admin'&&!cfg().mig&&navigator.onLine)setTimeout(()=>recalc(),800)};
+ QS.forEach(([key,q])=>UNS.push(q.onSnapshot({includeMetadataChanges:true},s=>{if(s.metadata.hasPendingWrites)HPW.add(key);else HPW.delete(key);
   if(ST==='in'&&!s.docChanges().length){st();return}
-  D[c]=s.docs.map(d=>d.data()).filter(x=>!x.del);got.add(c);st();
-  if(ST==='load'&&got.size===COLS.length){clearTimeout(to);ST='in';R()}else if(ST==='in')soft()},
-  x=>{got.add(c);toast(x&&x.code==='permission-denied'?'Sin permiso para leer datos. Revisa las reglas de Firestore.':'Error al leer datos');if(ST==='load'&&got.size===COLS.length){clearTimeout(to);ST='in';R()}})))}
+  RAW[key]=s.docs.map(d=>d.data()).filter(x=>!x.del);merge();got.add(key);st();
+  if(ST==='load'&&got.size===QS.length)ready();else if(ST==='in')soft()},
+  x=>{got.add(key);toast(x&&x.code==='permission-denied'?'Sin permiso para leer datos. Revisa las reglas de Firestore.':'Error al leer datos');if(ST==='load'&&got.size===QS.length)ready()})))}
 if(!window.firebase){$('#app').innerHTML=hdr()+'<main><div class=card>No se pudo cargar la app. Revisa tu internet y recarga.</div></main>'}
 else{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
  firebase.initializeApp(FIREBASE);AU=firebase.auth();FS=firebase.firestore();FS.enablePersistence({synchronizeTabs:true}).catch(()=>{});AU.onAuthStateChanged(start)}
